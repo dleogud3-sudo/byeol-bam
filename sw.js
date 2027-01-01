@@ -1,5 +1,5 @@
 const PREFIX = 'star-eater-night-';
-const CACHE = PREFIX + 'v2.5';
+const CACHE = PREFIX + 'v2.6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(()=>{})); self.skipWaiting(); });
 self.addEventListener('activate', e => {
