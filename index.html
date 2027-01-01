@@ -1,15 +1,24 @@
 <!DOCTYPE html>
-<html lang="ko" data-wide>
+<html lang="en" data-wide>
 <head>
 <meta charset="utf-8">
-<title>별 먹는 밤</title>
+<title>별먹는 밤</title>
 <meta name="claude:search" content="별먹는 밤은 등불 우주선을 몰고 별을 먹는 괴물 떼에게서 살아남는 2D 생존 액션 게임이다. 이동과 대시만 조작하면 공격은 자동이며, 별 조각을 모아 강화 능력을 고른다. 자줏빛 성운과 빛나는 괴물이 나오는 네온 SF 화면. 뱀서라이크, 로그라이트, vampire survivors style, arcade shooter.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#160a24">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="별 먹는 밤">
+<meta name="apple-mobile-web-app-title" content="Star Eater Night">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="별 먹는 밤">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="별 먹는 밤">
+<meta property="og:description" content="등불 우주선을 몰고 별을 먹는 괴물 떼에게서 살아남는 2D 생존 액션 게임">
+<meta property="og:url" content="https://dleogud3-sudo.github.io/byeol-bam/">
+<meta property="og:image" content="https://dleogud3-sudo.github.io/byeol-bam/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -23,6 +32,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-
 button:focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
 [hidden]{display:none!important}
 
+#lang{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;padding:0 16px;border-radius:12px;background:#ffffff1f;font-weight:600}#lang:hover{background:#ffffff33}
+:lang(en) body{word-break:normal}
 #hud{position:fixed;inset:0;pointer-events:none}
 #xp{position:absolute;inset:0 0 auto;height:8px;background:#0006}
 #xp i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--aqua)}
@@ -110,58 +121,63 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .slim #cards canvas{width:34px;height:34px;grid-row:auto}
 .slim #cards strong{font-size:14px}.slim #cards span{font-size:12px;line-height:1.25}.slim #cards em{font-size:12px}
 @media(max-height:480px){#levelup.slim{inset:8px 120px auto}.slim #cards span{display:none}}
+@media(max-height:480px){body:has(#over:not([hidden])) #foot{display:none}#over{padding-bottom:16px}}
 @media(max-height:480px){#menu h1{font-size:54px}#menu p{margin:6px 0 10px}}
 @media(prefers-reduced-motion:reduce){#cards button{transition:none}#ult.ready{animation:none}}
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="별먹는 밤 게임 화면"></canvas>
+<canvas id="game" data-a="Star Eater Night game|별먹는 밤 게임 화면"></canvas>
 
 <div id="hud" hidden>
   <div id="xp"><i></i></div>
-  <div id="stats"><b id="score">0</b><span id="time">0:00</span><span id="level">레벨 1</span></div>
-  <div id="hp" role="img" aria-label="체력"></div>
+  <div id="stats"><b id="score">0</b><span id="time">0:00</span><span id="level"></span></div>
+  <div id="hp" role="img" data-a="Health|체력"></div>
   <div id="combo"></div>
   <div id="tools">
-    <button id="mute" aria-label="소리 끄기"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M17 9q2.500 3 0 6M20 6q4.500 6 0 12"/></svg></button>
-    <button id="pause" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button id="mute"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M17 9q2.500 3 0 6M20 6q4.500 6 0 12"/></svg></button>
+    <button id="pause" data-a="Pause|일시정지"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   </div>
-  <div id="boss" hidden><span id="bossName">밤의 입</span><div><i></i></div></div>
-  <button id="ult" aria-label="필살기, 0개"><span>필살기</span><small id="ultN">없음</small></button>
-  <button id="dash" aria-label="대시"><b>대시</b></button>
+  <div id="boss" hidden><span id="bossName"></span><div><i></i></div></div>
+  <button id="ult"><span data-t="ULT|필살기"></span><small id="ultN"></small></button>
+  <button id="dash"><b data-t="DASH|대시"></b></button>
 </div>
 
 <section id="menu" class="screen">
+  <button id="lang" data-t="한국어|English"></button>
   <div>
-    <h1>별먹는 밤</h1>
-    <p>마지막 등불 하나가 남았습니다. 별을 먹는 괴물 떼를 피해 움직이세요. 공격은 등불이 알아서 합니다. 노란 별 아이템을 먹으면 필살기를 쓸 수 있습니다.</p>
-    <div class="row"><button class="go" id="start">등불 켜기</button><span class="best" id="menuBest"></span></div>
+    <h1 data-t="Star Eater Night|별먹는 밤"></h1>
+    <p data-t="Monsters are eating the stars, and yours is the last light. Just move and dodge. Your ship fires by itself. Grab golden stars to charge your ultimate.|마지막 등불 하나가 남았습니다. 별을 먹는 괴물 떼를 피해 움직이세요. 공격은 등불이 알아서 합니다. 노란 별 아이템을 먹으면 필살기를 쓸 수 있습니다."></p>
+    <div class="row"><button class="go" id="start" data-t="Play|등불 켜기"></button><span class="best" id="menuBest"></span></div>
   </div>
 </section>
 
 <section id="levelup" class="screen" role="dialog" aria-modal="true" aria-labelledby="luTitle" hidden>
-  <div class="box"><h2 id="luTitle">빛이 강해졌습니다</h2><p>하나를 고르세요. 숫자 1, 2, 3으로도 고를 수 있습니다.</p><div id="cards"></div></div>
+  <div class="box"><h2 id="luTitle" data-t="Your light grows|빛이 강해졌습니다"></h2><p data-t="Pick one. Keys 1, 2 and 3 also work.|하나를 고르세요. 숫자 1, 2, 3으로도 고를 수 있습니다."></p><div id="cards"></div></div>
 </section>
 
 <section id="paused" class="screen" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden>
-  <div class="box"><h2 id="pTitle">잠시 멈춤</h2><p id="build"></p><div class="row"><button class="go" id="resume">계속하기</button><button class="alt" id="restart2">처음부터</button></div></div>
+  <div class="box"><h2 id="pTitle" data-t="Paused|잠시 멈춤"></h2><p id="build"></p><div class="row"><button class="go" id="resume" data-t="Resume|계속하기"></button><button class="alt" id="restart2" data-t="Restart|처음부터"></button></div></div>
 </section>
 
 <section id="over" class="screen" role="dialog" aria-modal="true" aria-labelledby="oTitle" hidden>
-  <div class="box"><h2 id="oTitle">등불이 꺼졌습니다</h2><p id="oNote"></p><dl id="result"></dl>
-    <form id="entry" hidden><label for="nick" id="entryLabel">이름을 남기세요</label><div><input id="nick" maxlength="6" placeholder="LDH" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button class="go">등록</button></div></form>
-    <ol id="ranks" aria-label="순위표"></ol><div class="row"><button class="go" id="restart">다시 켜기</button></div></div>
+  <div class="box"><h2 id="oTitle" data-t="Lights out|등불이 꺼졌습니다"></h2><p id="oNote"></p><dl id="result"></dl>
+    <form id="entry" hidden><label for="nick" id="entryLabel"></label><div><input id="nick" maxlength="8" placeholder="LDH" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button class="go" data-t="Save|등록"></button></div></form>
+    <ol id="ranks" data-a="Ranking|순위표"></ol><div class="row"><button class="go" id="restart" data-t="Play again|다시 켜기"></button></div></div>
 </section>
 
 <footer id="foot">
-  <div id="keys"><span class="pc">이동 WASD·방향키&ensp; 대시 스페이스&ensp; 필살기 E&ensp; 일시정지 P&ensp; 소리 M</span><span class="tc">이동 화면 끌기&ensp; 대시·필살기 버튼</span></div>
-  <div id="credit">개발자 LDH&ensp; 버그 및 기타 문의 dleogud3@gmail.com</div>
+  <div id="keys"><span class="pc" data-t="Move WASD or arrows&ensp; Dash Space&ensp; Ultimate E&ensp; Pause P&ensp; Sound M|이동 WASD·방향키&ensp; 대시 스페이스&ensp; 필살기 E&ensp; 일시정지 P&ensp; 소리 M"></span><span class="tc" data-t="Drag anywhere to move|이동 화면 끌기&ensp; 대시·필살기 버튼"></span></div>
+  <div id="credit" data-t="Made by LDH&ensp; Bugs and questions dleogud3@gmail.com|개발자 LDH&ensp; 버그 및 기타 문의 dleogud3@gmail.com"></div>
 </footer>
 
 <script type="module">
 /* ============================================================
    1. CONFIG: 숫자 조정은 여기서
    ============================================================ */
+/* 언어: 영어가 기본이고, 브라우저가 한국어면 한국어로 시작한다. 문구는 [영어, 한국어] 짝으로 쓰고 tr()로 꺼낸다 */
+const Lang = { ko: (() => { try { const v = localStorage.getItem('starnight.lang'); return v ? v === '"ko"' : /^ko/i.test(navigator.language || ''); } catch { return false; } })() };
+const tr = (en, ko) => Array.isArray(en) ? en[+Lang.ko] : Lang.ko ? ko : en;
 const TAU = Math.PI * 2;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -180,17 +196,17 @@ const ENEMY = {
 };
 /* 보스는 90초마다 차례로 나오고, 나올 때마다 단단해진다 */
 const BOSSES = [
-  { name: '밤의 입', color: '#ff5d73' },                             // 원형탄, 부채탄, 부하 소환
-  { name: '소용돌이 눈', color: '#a56bff' },                          // 나선으로 도는 미사일
-  { name: '불타는 이빨', color: '#ff8a3c' },                          // 예고 뒤 돌진, 멈추며 폭발
+  { name: ['Maw of Night', '밤의 입'], color: '#ff5d73' },                             // 원형탄, 부채탄, 부하 소환
+  { name: ['Spiral Eye', '소용돌이 눈'], color: '#a56bff' },                          // 나선으로 도는 미사일
+  { name: ['Burning Fang', '불타는 이빨'], color: '#ff8a3c' },                          // 예고 뒤 돌진, 멈추며 폭발
 ];
 const BOSS_EVERY = 90, MAX_ENEMIES = 260, MAX_SPITS = 240, STAGE = 60;
 const need = lv => Math.round(3 + lv * 2.1 + lv * lv * .16);      // 다음 레벨까지 필요한 별 조각
 const STAGES = [
-  { name: '자줏빛 성운', sky: ['#1a0b2b', '#7a1f6b', '#3b1c7d', '#a02c5e', '#1c5a78', '#45207f'] },
-  { name: '얼어붙은 바다', sky: ['#07182e', '#14508a', '#1b2f86', '#1a8a8c', '#4a2f8f', '#0f4470'] },
-  { name: '타오르는 별밭', sky: ['#2a0b14', '#a3322e', '#7a1f4f', '#b8622a', '#5a1a5e', '#8a2432'] },
-  { name: '독안개 협곡', sky: ['#0d1c1c', '#1f6e58', '#3c2a78', '#6f7d28', '#14545e', '#442868'] },
+  { name: ['Violet Nebula', '자줏빛 성운'], sky: ['#1a0b2b', '#7a1f6b', '#3b1c7d', '#a02c5e', '#1c5a78', '#45207f'] },
+  { name: ['Frozen Sea', '얼어붙은 바다'], sky: ['#07182e', '#14508a', '#1b2f86', '#1a8a8c', '#4a2f8f', '#0f4470'] },
+  { name: ['Burning Starfield', '타오르는 별밭'], sky: ['#2a0b14', '#a3322e', '#7a1f4f', '#b8622a', '#5a1a5e', '#8a2432'] },
+  { name: ['Toxic Canyon', '독안개 협곡'], sky: ['#0d1c1c', '#1f6e58', '#3c2a78', '#6f7d28', '#14545e', '#442868'] },
 ];
 
 /* 난이도 곡선: 시간에 따라 오르고, 30초 주기로 숨 돌릴 틈을 준다 */
@@ -207,24 +223,24 @@ function difficulty(t) {
 }
 
 /* 무기 형태: 5단계가 되면 두 번째 이름의 최종 형태로 바뀐다 */
-const FORMS = { spread: ['확산탄', '별꽃 폭죽'], laser: ['관통 레이저', '삼중 광선'], homing: ['유도탄', '유성 떼'] };
+const FORMS = { spread: [['Spread Shot', '확산탄'], ['Starburst', '별꽃 폭죽']], laser: [['Piercing Laser', '관통 레이저'], ['Triple Beam', '삼중 광선']], homing: [['Seeker', '유도탄'], ['Meteor Swarm', '유성 떼']] };
 const FORM_MAX = 5, ULT_MAX = 3;
 const UPGRADES = {
-  spread: { name: '확산탄', max: FORM_MAX, text: '앞으로 넓게 퍼지는 탄을 쏩니다', last: '별꽃 폭죽: 사방으로 터집니다', apply: p => p.spread++ },
-  laser:  { name: '관통 레이저', max: FORM_MAX, text: '한 줄로 선 적을 모두 꿰뚫습니다', last: '삼중 광선: 세 갈래로 쏩니다', apply: p => p.laser++ },
-  homing: { name: '유도탄', max: FORM_MAX, text: '적을 쫓아가 터지는 탄을 쏩니다', last: '유성 떼: 9발을 한꺼번에 쏩니다', apply: p => p.homing++ },
-  rate:   { name: '빠른 심지', max: 6, text: '발사 속도가 18% 빨라집니다', apply: p => p.rate *= .847 },
-  damage: { name: '뜨거운 빛', max: 6, text: '빛줄기 피해가 30% 늘어납니다', apply: p => p.damage *= 1.3 },
-  multi:  { name: '갈라진 빛', max: 4, text: '한 번에 쏘는 빛줄기가 1개 늘어납니다', apply: p => p.multi++ },
-  pierce: { name: '꿰뚫는 빛', max: 4, text: '빛줄기가 적을 1마리 더 관통합니다', apply: p => p.pierce++ },
-  orbit:  { name: '맴도는 달', max: 5, text: '주위를 도는 달이 1개 늘어납니다', apply: p => p.orbit++ },
-  bolt:   { name: '별똥 번개', max: 5, text: '가까운 적들을 잇는 번개가 강해집니다', apply: p => p.bolt++ },
-  nova:   { name: '등불 파동', max: 5, text: '주변을 밀어내는 파동이 커집니다', apply: p => p.nova++ },
-  magnet: { name: '별 부르기', max: 4, text: '별 조각을 더 멀리서 끌어옵니다', apply: p => p.magnet *= 1.4 },
-  speed:  { name: '가벼운 돛', max: 4, text: '이동이 10% 빨라지고 대시가 빨리 찹니다', apply: p => { p.speed *= 1.1; p.dashMax *= .86; } },
-  heart:  { name: '새 기름',   max: 4, text: '최대 체력이 1 늘고 2를 회복합니다', apply: p => { p.maxHp++; p.hp = Math.min(p.maxHp, p.hp + 2); } },
+  spread: { name: FORMS.spread[0], max: FORM_MAX, text: ['Fires a wide fan of shots', '앞으로 넓게 퍼지는 탄을 쏩니다'], last: ['Starburst: fires in every direction', '별꽃 폭죽: 사방으로 터집니다'], apply: p => p.spread++ },
+  laser:  { name: FORMS.laser[0], max: FORM_MAX, text: ['Pierces every enemy in a line', '한 줄로 선 적을 모두 꿰뚫습니다'], last: ['Triple Beam: fires three ways', '삼중 광선: 세 갈래로 쏩니다'], apply: p => p.laser++ },
+  homing: { name: FORMS.homing[0], max: FORM_MAX, text: ['Chases enemies and explodes', '적을 쫓아가 터지는 탄을 쏩니다'], last: ['Meteor Swarm: launches 9 at once', '유성 떼: 9발을 한꺼번에 쏩니다'], apply: p => p.homing++ },
+  rate:   { name: ['Quick Fuse', '빠른 심지'], max: 6, text: ['Fire rate +18%', '발사 속도가 18% 빨라집니다'], apply: p => p.rate *= .847 },
+  damage: { name: ['Hot Light', '뜨거운 빛'], max: 6, text: ['Shot damage +30%', '빛줄기 피해가 30% 늘어납니다'], apply: p => p.damage *= 1.3 },
+  multi:  { name: ['Split Light', '갈라진 빛'], max: 4, text: ['+1 shot per volley', '한 번에 쏘는 빛줄기가 1개 늘어납니다'], apply: p => p.multi++ },
+  pierce: { name: ['Piercing Light', '꿰뚫는 빛'], max: 4, text: ['Shots pierce 1 more enemy', '빛줄기가 적을 1마리 더 관통합니다'], apply: p => p.pierce++ },
+  orbit:  { name: ['Orbiting Moon', '맴도는 달'], max: 5, text: ['+1 moon circling you', '주위를 도는 달이 1개 늘어납니다'], apply: p => p.orbit++ },
+  bolt:   { name: ['Star Lightning', '별똥 번개'], max: 5, text: ['Stronger chain lightning', '가까운 적들을 잇는 번개가 강해집니다'], apply: p => p.bolt++ },
+  nova:   { name: ['Lantern Wave', '등불 파동'], max: 5, text: ['Bigger wave that pushes enemies back', '주변을 밀어내는 파동이 커집니다'], apply: p => p.nova++ },
+  magnet: { name: ['Star Call', '별 부르기'], max: 4, text: ['Pull in star shards from farther away', '별 조각을 더 멀리서 끌어옵니다'], apply: p => p.magnet *= 1.4 },
+  speed:  { name: ['Light Sail', '가벼운 돛'], max: 4, text: ['Move 10% faster, dash recharges sooner', '이동이 10% 빨라지고 대시가 빨리 찹니다'], apply: p => { p.speed *= 1.1; p.dashMax *= .86; } },
+  heart:  { name: ['Fresh Oil', '새 기름'],   max: 4, text: ['+1 max health, heal 2', '최대 체력이 1 늘고 2를 회복합니다'], apply: p => { p.maxHp++; p.hp = Math.min(p.maxHp, p.hp + 2); } },
 };
-const REST = { name: '따뜻한 휴식', text: '체력을 2 회복하고 500점을 얻습니다', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 2); S.score += 500; } };
+const REST = { name: ['Warm Rest', '따뜻한 휴식'], text: ['Heal 2 and gain 500 points', '체력을 2 회복하고 500점을 얻습니다'], apply: p => { p.hp = Math.min(p.maxHp, p.hp + 2); S.score += 500; } };
 
 /* ============================================================
    2. STATE: 게임 상태 관리 (저장 가능한 순수 데이터)
@@ -249,9 +265,10 @@ let best = Store.get('best', 0);
 const Rank = {
   MAX: 10, SHOW: 5, pending: null, mine: null,
   list: (() => { const l = Store.get('ranks', null); if (Array.isArray(l)) return l.filter(q => q && typeof q.n === 'string' && Number.isFinite(q.s)).slice(0, 10); return best ? [{ n: '이전 기록', s: best }] : []; })(),
+  label: n => n === '이전 기록' ? tr('Past best', n) : n === '이름 없음' ? tr('No name', n) : n,   // 저장된 값은 그대로 두고 보일 때만 바꾼다
   place(score) { return this.list.filter(q => q.s >= score).length + 1; },
   add(name, score) {
-    const q = { n: [...name.trim()].slice(0, 6).join('') || '이름 없음', s: Math.round(score) };
+    const q = { n: [...name.trim()].slice(0, 8).join('') || '이름 없음', s: Math.round(score) };
     this.list.splice(this.place(q.s) - 1, 0, q); this.list.length = Math.min(this.list.length, this.MAX); this.mine = q; Store.set('ranks', this.list);
   },
 };
@@ -513,22 +530,22 @@ const World = {
     this.wipe = true;                                                // 필살기로 잡은 해파리는 갈라지지 않는다
     for (const e of S.enemies.slice()) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; if (d < R) this.damage(e, e.type === 'boss' ? e.max * .3 : e.hp + 1, dx / d * 500, dy / d * 500); }
     this.wipe = false;
-    FX.text(p.x, p.y - 90, '별빛 대폭발!', '#ffdc7c', 44, 1.4); FX.hit(44, .12); FX.glare('#ffdc7c', .75);
+    FX.text(p.x, p.y - 90, tr('STARLIGHT BLAST!', '별빛 대폭발!'), '#ffdc7c', 44, 1.4); FX.hit(44, .12); FX.glare('#ffdc7c', .75);
   },
   /* 적이 떨어뜨린 아이템을 먹었을 때 */
   item(kind) {
     const p = S.player; Sound.play('item'); FX.sparkle(p.x, p.y, 22, 420);
-    if (kind === 'ult') { if (p.ult < ULT_MAX) p.ult++; else S.score += 1000; FX.text(p.x, p.y - 60, '필살기 준비!', '#ffdc7c', 28, 1.3); return; }
+    if (kind === 'ult') { if (p.ult < ULT_MAX) p.ult++; else S.score += 1000; FX.text(p.x, p.y - 60, tr('Ultimate ready!', '필살기 준비!'), '#ffdc7c', 28, 1.3); return; }
     const open = Object.keys(FORMS).filter(k => p[k] < FORM_MAX);
     if (!open.length) { S.score += 1000; FX.text(p.x, p.y - 60, '+1,000', '#62f0d4', 28, 1.3); return; }
     const owned = open.filter(k => p[k]), k = pick(owned.length && Math.random() < .6 ? owned : open);
     p[k]++; S.taken[k] = (S.taken[k] || 0) + 1;
-    FX.text(p.x, p.y - 60, p[k] === FORM_MAX ? `최종 진화! ${FORMS[k][1]}` : `${FORMS[k][0]} ${p[k]}단계!`, '#62f0d4', 28, 1.4);
+    FX.text(p.x, p.y - 60, p[k] === FORM_MAX ? tr(`Final form! ${tr(FORMS[k][1])}`, `최종 진화! ${tr(FORMS[k][1])}`) : tr(`${tr(FORMS[k][0])} Lv ${p[k]}!`, `${tr(FORMS[k][0])} ${p[k]}단계!`), '#62f0d4', 28, 1.4);
     if (p[k] === FORM_MAX) FX.levelUp(p.x, p.y);
   },
   stage() {
     const n = Math.floor(S.t / STAGE); if (n === S.stage) return;
-    S.stage = n; FX.fade = 0; Sound.play('stage'); FX.text(S.player.x, S.player.y - 120, `${n + 1}단계 ${STAGES[n % STAGES.length].name}`, '#ffdc7c', 30, 2);
+    S.stage = n; FX.fade = 0; Sound.play('stage'); FX.text(S.player.x, S.player.y - 120, tr(`Stage ${n + 1}: `, `${n + 1}단계 `) + tr(STAGES[n % STAGES.length].name), '#ffdc7c', 30, 2);
   },
   spawner(dt) {
     const d = difficulty(S.t);
@@ -542,13 +559,13 @@ const World = {
     S.bossT -= dt;
     if (S.bossT <= 3 && !S.bossWarn) {
       if (S.enemies.some(e => e.type === 'boss')) S.bossT = 15;      // 보스는 한 번에 하나
-      else { S.bossWarn = true; Sound.play('warn'); FX.glare('#ff5d73', .35); FX.text(S.player.x, S.player.y - 110, '경고! 보스가 다가옵니다', '#ff8b9b', 32, 2.4); }
+      else { S.bossWarn = true; Sound.play('warn'); FX.glare('#ff5d73', .35); FX.text(S.player.x, S.player.y - 110, tr('WARNING! Boss incoming', '경고! 보스가 다가옵니다'), '#ff8b9b', 32, 2.4); }
     }
     if (S.bossT <= 0) {
       S.bossT = BOSS_EVERY; const kind = S.bosses++ % BOSSES.length, B = BOSSES[kind], b = this.spawn('boss'); S.bossWarn = false;
       b.kind = kind; b.hp = b.max *= .6 + S.bosses * .3; b.r *= 1 + Math.min(.35, (S.bosses - 1) * .07); b.wait = 1.6;
       Sound.play('boss'); FX.hit(30); FX.glare(B.color, .5); FX.ring(b.x, b.y, B.color, 420, 1, 26);
-      FX.text(S.player.x, S.player.y + 120, B.name + ' 등장!', '#ffb3be', 36, 2.2);
+      FX.text(S.player.x, S.player.y + 120, tr(B.name) + tr(' appears!', ' 등장!'), '#ffb3be', 36, 2.2);
     }
   },
   dash() {
@@ -585,7 +602,7 @@ const World = {
     for (let i = 0; i < drops; i++) S.gems.push({ x: e.x + rand(-1, 1) * e.r * (drops > 1), y: e.y + rand(-1, 1) * e.r * (drops > 1), r: 8, v: d.xp / drops, pull: 0, age: rand(0, 6) });
     if (e.type === 'boss') { S.gems.push({ x: e.x, y: e.y, r: 14, heal: 2, v: 0, pull: 0, age: 0 }); FX.glare('#ffdc7c', .5); S.spits = []; }
     else if (Math.random() < .007) S.gems.push({ x: e.x, y: e.y, r: 14, heal: 1, v: 0, pull: 0, age: 0 });
-    if (e.type === 'boss') { FX.sparkle(e.x, e.y, 50, 900); FX.ring(e.x, e.y, '#fff4e2', 620, 1.2, 30); FX.hit(44, .14); FX.text(e.x, e.y - 50, BOSSES[e.kind || 0].name + ' 격파!', '#ffdc7c', 40, 2); }
+    if (e.type === 'boss') { FX.sparkle(e.x, e.y, 50, 900); FX.ring(e.x, e.y, '#fff4e2', 620, 1.2, 30); FX.hit(44, .14); FX.text(e.x, e.y - 50, tr(BOSSES[e.kind || 0].name) + tr(' defeated!', ' 격파!'), '#ffdc7c', 40, 2); }
     const drop = kind => S.gems.push({ x: e.x, y: e.y, r: 17, kind, v: 0, pull: 0, age: 0 });
     if (e.type === 'boss') { drop('ult'); drop('core'); }
     else if (S.ultT <= 0) { S.ultT = rand(42, 60); drop('ult'); }
@@ -598,7 +615,7 @@ const World = {
     for (const q of now) {
       FX.ring(q.x, q.y, q.big ? '#ffdc7c' : '#ffb454', q.r, q.big ? .45 : .24, 0, q.big ? .8 : .45); FX.ring(q.x, q.y, '#fff4e2', q.r, q.big ? .5 : .26, q.big ? 18 : 7);
       if (q.big) { FX.hit(20, .03); FX.sparkle(q.x, q.y, 16, 620); Sound.play('big'); }
-      if (q.combo) FX.text(q.x, q.y - 40, `${q.combo}연속 대폭발!`, '#ffdc7c', 34, 1.3);
+      if (q.combo) FX.text(q.x, q.y - 40, tr(`${q.combo} COMBO BLAST!`, `${q.combo}연속 대폭발!`), '#ffdc7c', 34, 1.3);
       this.quiet = true;                                             // 연쇄 폭발은 피해 숫자를 띄우지 않는다
       for (const e of S.enemies) { const dx = e.x - q.x, dy = e.y - q.y, d = Math.hypot(dx, dy) || 1; if (!e.dead && d < q.r + e.r) this.damage(e, q.dmg, dx / d * 260, dy / d * 260); }
       this.quiet = false;
@@ -699,7 +716,7 @@ const World = {
       } else if (e.type === 'hulk') {
         if (e.wait <= 0 && d < 520) { e.wait = 4.4 * D.reload; const n = 5 + D.volley; for (let i = 0; i < n; i++) this.spit(e, i / n * TAU + e.age, 150); FX.ring(e.x, e.y, '#ff4d5e', 80, .35, 7); }
       } else if (e.type === 'boss') {
-        if (!e.rage && e.hp < e.max * .4) { e.rage = true; e.wait = 1; FX.hit(24); FX.glare('#ff5d73', .4); FX.ring(e.x, e.y, '#ff5d73', 340, .8, 22); FX.text(e.x, e.y - e.r - 20, '분노!', '#ff8b9b', 34, 1.6); Sound.play('boss'); }
+        if (!e.rage && e.hp < e.max * .4) { e.rage = true; e.wait = 1; FX.hit(24); FX.glare('#ff5d73', .4); FX.ring(e.x, e.y, '#ff5d73', 340, .8, 22); FX.text(e.x, e.y - e.r - 20, tr('ENRAGED!', '분노!'), '#ff8b9b', 34, 1.6); Sound.play('boss'); }
         const hurry = D.reload * (e.rage ? .65 : 1);
         if (d > 480) v *= 2.6;                                       // 멀리 달아나도 따라붙는다
         if (e.kind === 1) {                                          // 나선탄 3.2초, 쉬는 시간 1.4초
@@ -734,7 +751,7 @@ const World = {
       if (d < p.r + g.r + 4) {
         g.dead = true; Sound.play('gem'); FX.burst(g.x, g.y, g.heal ? '#ff8b9b' : '#62f0d4', 5, 110, 4);
         if (g.kind) this.item(g.kind);
-        else if (g.heal) { p.hp = Math.min(p.maxHp, p.hp + g.heal); FX.text(p.x, p.y - 26, '체력 회복', '#ff8b9b', 20); } else { S.xp += g.v; S.score += 2; }
+        else if (g.heal) { p.hp = Math.min(p.maxHp, p.hp + g.heal); FX.text(p.x, p.y - 26, tr('+Health', '체력 회복'), '#ff8b9b', 20); } else { S.xp += g.v; S.score += 2; }
       }
     }
     if (S.gems.length > 320) {                                     // 오래된 조각은 합쳐서 개수를 제한
@@ -922,7 +939,7 @@ const Renderer = {
       const u = g.kind === 'ult', c = u ? '#ffdc7c' : '#62f0d4', r = g.r * (1 + .1 * Math.sin(g.age * 6));
       this.glow(g.x, g.y, r * 4, c, .75); ctx.globalAlpha = .8; ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(g.x, g.y, r * 1.6, g.age * 2, g.age * 2 + TAU * .7); ctx.stroke();
       ctx.globalAlpha = 1; ctx.fillStyle = c; u ? this.star(g.x, g.y, r * 1.25, g.age, 5, .48) : this.star(g.x, g.y, r, g.age, 3, .87); ctx.fill(); ctx.fillStyle = '#fff'; this.star(g.x, g.y, r * .5, g.age, u ? 5 : 3, u ? .48 : .87); ctx.fill();
-      ctx.textAlign = 'center'; ctx.font = '700 14px "Pretendard","Malgun Gothic",sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#240a33'; ctx.strokeText(u ? '필살기' : '무기', g.x, g.y + r * 2.6); ctx.fillStyle = c; ctx.fillText(u ? '필살기' : '무기', g.x, g.y + r * 2.6);
+      ctx.textAlign = 'center'; ctx.font = '700 14px "Pretendard","Malgun Gothic",sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#240a33'; ctx.strokeText(u ? tr('ULT', '필살기') : tr('WEAPON', '무기'), g.x, g.y + r * 2.6); ctx.fillStyle = c; ctx.fillText(u ? tr('ULT', '필살기') : tr('WEAPON', '무기'), g.x, g.y + r * 2.6);
     }
     for (const g of S.gems) if (!g.kind && seen(g)) {
       const r = g.r * (1 + .12 * Math.sin(g.age * 5)), c = g.heal ? '#ff8b9b' : g.v > 2 ? '#ffdc7c' : '#62f0d4';
@@ -979,7 +996,9 @@ const Renderer = {
       ctx.globalAlpha = p.inv > 0 && p.dashing <= 0 ? .55 + .4 * Math.sin(now * 32) : 1; ctx.drawImage(Art.ship, -22, -22, 44, 44); ctx.restore();
     }
     ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-    for (const q of FX.texts) { ctx.globalAlpha = Math.min(1, q.l * 3); ctx.font = `700 ${q.size}px "Pretendard","Malgun Gothic",sans-serif`; ctx.lineWidth = 4; ctx.strokeStyle = '#240a33'; ctx.strokeText(q.s, q.x, q.y); ctx.fillStyle = q.color; ctx.fillText(q.s, q.x, q.y); }
+    for (const q of FX.texts) { ctx.globalAlpha = Math.min(1, q.l * 3); const font = z => ctx.font = `700 ${z}px "Pretendard","Malgun Gothic",sans-serif`; font(q.size); let x = q.x;
+      if (q.size >= 26) { const room = View.w - 24, w = ctx.measureText(q.s).width; if (w > room) font(q.size * room / w); const m = (View.w - Math.min(w, room)) / 2 - 12; const c = View.cx + View.w / 2; x = clamp(x, c - Math.max(0, m), c + Math.max(0, m)); }   // 큰 안내 글자는 화면 밖으로 잘리지 않게 한다
+      ctx.lineWidth = 4; ctx.strokeStyle = '#240a33'; ctx.strokeText(q.s, x, q.y); ctx.fillStyle = q.color; ctx.fillText(q.s, x, q.y); }
 
     ctx.setTransform(View.dpr, 0, 0, View.dpr, 0, 0); ctx.globalAlpha = 1; const W = canvas.width / View.dpr, H = canvas.height / View.dpr;
     const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .42, W / 2, H / 2, Math.hypot(W, H) * .56); v.addColorStop(0, '#12061f00'); v.addColorStop(1, p.hp === 1 && S.mode === 'play' ? '#6b0f2bcc' : '#12061fcc'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
@@ -1021,15 +1040,21 @@ const Renderer = {
 const UI = {
   $: id => document.getElementById(id), seen: {}, opened: 0,
   show(id) { for (const s of ['menu', 'levelup', 'paused', 'over']) this.$(s).hidden = s !== id; this.$('hud').hidden = S.mode === 'menu'; this.$('credit').hidden = !['menu', 'paused', 'over'].includes(id); this.$('foot').classList.toggle('play', S.mode === 'play' || S.mode === 'level'); },
+  /* 고정 문구를 지금 언어로 채운다 */
+  words() {
+    const i = +Lang.ko; document.documentElement.lang = i ? 'ko' : 'en'; document.title = tr('Star Eater Night', '별먹는 밤'); this.seen = {};
+    for (const e of document.querySelectorAll('[data-t]')) e.textContent = e.dataset.t.split('|')[i]; for (const e of document.querySelectorAll('[data-a]')) e.setAttribute('aria-label', e.dataset.a.split('|')[i]);
+    this.$('lang').lang = i ? 'en' : 'ko'; this.muteIcon();
+  },
   put(id, v) { if (this.seen[id] !== v) { this.seen[id] = v; this.$(id).textContent = v; } },
   start() {
     Sound.unlock(); S = newState(); S.mode = 'play'; FX.reset(); Input.clear(); this.show();
     World.rift('muncher', 4, 170, .7); World.rift('muncher', 3, 230, 2); document.activeElement?.blur();
   },
-  menu() { S.mode = 'menu'; this.put('menuBest', Rank.list.length ? `1등 ${Rank.list[0].n} ${fmt(Rank.list[0].s)}점` : ''); this.show('menu'); },
+  menu() { S.mode = 'menu'; this.put('menuBest', Rank.list.length ? tr(`#1 ${Rank.label(Rank.list[0].n)} ${fmt(Rank.list[0].s)}`, `1등 ${Rank.label(Rank.list[0].n)} ${fmt(Rank.list[0].s)}점`) : ''); this.show('menu'); },
   pause() {
     if (S.mode !== 'play') return; S.mode = 'pause'; Input.clear();
-    this.put('build', Object.entries(S.taken).map(([k, n]) => `${UPGRADES[k].name} ${n}`).join(', ') || '아직 고른 강화가 없습니다'); this.show('paused'); this.$('resume').focus();
+    this.put('build', Object.entries(S.taken).map(([k, n]) => `${tr(UPGRADES[k].name)} ${n}`).join(', ') || tr('No upgrades yet', '아직 고른 강화가 없습니다')); this.show('paused'); this.$('resume').focus();
   },
   resume() { Sound.unlock(); S.mode = 'play'; this.show(); document.activeElement?.blur(); },
   slim() { return S.mode === 'level' && this.$('levelup').classList.contains('slim'); },   // 터치로 고르는 중: 게임은 느리게 계속된다
@@ -1045,7 +1070,7 @@ const UI = {
   cards() {
     this.$('cards').replaceChildren(...S.offer.map((k, i) => {
       const u = UPGRADES[k] || REST, n = S.taken[k] || 0, b = document.createElement('button'), c = document.createElement('canvas'); Renderer.icon(c, k); b.append(c);
-      for (const [tag, text] of [['strong', u.name], ['span', u.last && n === u.max - 1 ? u.last : u.text], ['em', k === 'rest' ? '휴식' : u.last && n === u.max - 1 ? '최종 진화' : n ? `${n}단계에서 ${n + 1}단계로` : '새 능력']]) { const el = document.createElement(tag); el.textContent = text; b.append(el); }
+      for (const [tag, text] of [['strong', tr(u.name)], ['span', tr(u.last && n === u.max - 1 ? u.last : u.text)], ['em', k === 'rest' ? tr('Rest', '휴식') : u.last && n === u.max - 1 ? tr('Final form', '최종 진화') : n ? tr(`Level ${n} to ${n + 1}`, `${n}단계에서 ${n + 1}단계로`) : tr('New', '새 능력')]]) { const el = document.createElement(tag); el.textContent = text; b.append(el); }
       b.onclick = () => this.choose(i); b.onpointerup = e => { if (e.pointerType === 'touch') this.choose(i); }; return b;   // 다른 손가락이 조이스틱을 잡고 있으면 click이 오지 않는다
     }));
     this.$('levelup').classList.toggle('slim', Input.touch); this.$('levelup').setAttribute('aria-modal', !Input.touch);
@@ -1054,17 +1079,17 @@ const UI = {
   choose(i) {
     if (S.mode !== 'level' || !S.offer[i] || performance.now() - this.opened < 300) return;   // 연타로 잘못 고르는 것 방지
     const k = S.offer[i]; (UPGRADES[k] || REST).apply(S.player); if (UPGRADES[k]) S.taken[k] = (S.taken[k] || 0) + 1;
-    S.player.inv = Math.max(S.player.inv, .7); S.mode = 'play'; Sound.play('choose'); FX.levelUp(S.player.x, S.player.y); FX.text(S.player.x, S.player.y - 62, `레벨 ${S.level}!`, '#ffdc7c', 30, 1.2); this.show(); document.activeElement?.blur();
+    S.player.inv = Math.max(S.player.inv, .7); S.mode = 'play'; Sound.play('choose'); FX.levelUp(S.player.x, S.player.y); FX.text(S.player.x, S.player.y - 62, tr(`Level ${S.level}!`, `레벨 ${S.level}!`), '#ffdc7c', 30, 1.2); this.show(); document.activeElement?.blur();
   },
   gameOver() {
     S.mode = 'over'; Input.clear(); this.show(); Sound.play('over'); const p = S.player, old = best, rec = S.score > best;
     FX.burst(p.x, p.y, '#ffdc7c', 70, 460, 9); FX.ring(p.x, p.y, '#ffdc7c', 320, .9, 18);
     if (rec) { best = Math.round(S.score); Store.set('best', best); }
-    this.put('oNote', rec ? (old ? `새 최고 기록입니다. 이전 기록은 ${fmt(old)}점이었습니다.` : '첫 기록을 남겼습니다.') : `최고 기록은 ${fmt(best)}점입니다.`);
-    this.$('result').innerHTML = [['점수', fmt(S.score)], ['버틴 시간', clock(S.t)], ['처치', fmt(S.kills)], ['최고 연속', fmt(S.topCombo)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+    this.put('oNote', rec ? (old ? tr(`New best! Your old best was ${fmt(old)}.`, `새 최고 기록입니다. 이전 기록은 ${fmt(old)}점이었습니다.`) : tr('Your first record is set.', '첫 기록을 남겼습니다.')) : tr(`Your best is ${fmt(best)}.`, `최고 기록은 ${fmt(best)}점입니다.`));
+    this.$('result').innerHTML = [[tr('Score', '점수'), fmt(S.score)], [tr('Time', '버틴 시간'), clock(S.t)], [tr('Kills', '처치'), fmt(S.kills)], [tr('Best combo', '최고 연속'), fmt(S.topCombo)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
     const place = Rank.place(S.score), ok = S.score > 0 && place <= Rank.MAX; Rank.mine = null; Rank.pending = ok ? S.score : null;
-    this.$('entry').hidden = !ok; this.$('nick').value = Store.get('nick', ''); this.put('entryLabel', place === 1 ? '새로운 1등입니다! 이름을 남기세요' : `${place}등입니다. 이름을 남기세요`); this.ranks();
-    const run = S; setTimeout(() => { if (S !== run) return; this.opened = performance.now(); this.show('over'); if (ok && !Input.touch) { this.$('nick').focus(); this.$('nick').select(); } else if (!ok) this.$('restart').focus(); }, 750);
+    this.$('entry').hidden = !ok; this.$('nick').value = Store.get('nick', ''); this.put('entryLabel', place === 1 ? tr('New #1! Leave your name', '새로운 1등입니다! 이름을 남기세요') : tr(`You placed #${place}. Leave your name`, `${place}등입니다. 이름을 남기세요`)); this.ranks();
+    const run = S; setTimeout(() => { if (S !== run) return; this.opened = performance.now(); FX.texts = []; this.show('over'); if (ok && !Input.touch) { this.$('nick').focus(); this.$('nick').select(); } else if (!ok) this.$('restart').focus(); }, 750);
   },
   /* 순위표: 1등은 왕관과 금색, 이번 기록은 청록 테두리 */
   ranks() {
@@ -1073,7 +1098,7 @@ const UI = {
       const li = document.createElement('li'), [a, b, c] = ['span', 'b', 'b'].map(t => document.createElement(t));
       if (!i) { li.classList.add('top'); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l5 4 4-7 4 7 5-4-2 11H5z"/></svg>'; }
       if (q === Rank.mine) li.classList.add('me');
-      a.append(`${i + 1}등`); b.textContent = q.n; c.textContent = `${fmt(q.s)}점`; li.append(a, b, c); return li;
+      a.append(tr(`#${i + 1}`, `${i + 1}등`)); b.textContent = Rank.label(q.n); c.textContent = fmt(q.s) + tr('', '점'); li.append(a, b, c); return li;
     }));
   },
   enter() {                                                        // 이름을 적지 않고 다시 시작해도 기록은 남는다
@@ -1081,18 +1106,19 @@ const UI = {
     Rank.add(n, Rank.pending); Rank.pending = null; this.$('entry').hidden = true; this.ranks();
   },
   mute() { Sound.toggle(); this.muteIcon(); },
-  muteIcon() { this.$('wave').setAttribute('d', Sound.muted ? 'M17 9l5 6M22 9l-5 6' : 'M17 9q2.5 3 0 6M20 6q4.500 6 0 12'); this.$('mute').setAttribute('aria-label', Sound.muted ? '소리 켜기' : '소리 끄기'); },
+  muteIcon() { this.$('wave').setAttribute('d', Sound.muted ? 'M17 9l5 6M22 9l-5 6' : 'M17 9q2.5 3 0 6M20 6q4.500 6 0 12'); this.$('mute').setAttribute('aria-label', Sound.muted ? tr('Sound on', '소리 켜기') : tr('Sound off', '소리 끄기')); },
   hud() {
     if (S.mode === 'menu') return; const p = S.player, boss = S.enemies.find(e => e.type === 'boss');
-    this.put('score', fmt(S.score)); this.put('time', clock(S.t)); this.put('level', `레벨 ${S.level}`);
-    this.put('combo', S.combo >= 5 ? `${S.combo}연속${World.multiplier() > 1 ? `, 점수 ${World.multiplier()}배` : ''}` : '');
+    this.put('score', fmt(S.score)); this.put('time', clock(S.t)); this.put('level', tr(`Level ${S.level}`, `레벨 ${S.level}`));
+    this.put('combo', S.combo >= 5 ? tr(`${S.combo} combo${World.multiplier() > 1 ? `, score x${World.multiplier()}` : ''}`, `${S.combo}연속${World.multiplier() > 1 ? `, 점수 ${World.multiplier()}배` : ''}`) : '');
     this.$('xp').firstElementChild.style.transform = `scaleX(${clamp(S.xp / S.need, 0, 1)})`;
-    const h = p.hp + '/' + p.maxHp; if (this.seen.h !== h) { this.seen.h = h; this.$('hp').innerHTML = Array.from({ length: p.maxHp }, (_, i) => `<i class="${i < p.hp ? 'on' : ''}"></i>`).join(''); this.$('hp').setAttribute('aria-label', `체력 ${p.hp}, 최대 ${p.maxHp}`); }
-    if (this.seen.ult !== p.ult) { this.seen.ult = p.ult; const b = this.$('ult'); b.classList.toggle('ready', p.ult > 0); b.setAttribute('aria-label', `필살기, ${p.ult}개`); this.$('ultN').textContent = p.ult ? (matchMedia('(hover:hover) and (pointer:fine)').matches ? `E 키 · ${p.ult}개` : `${p.ult}개`) : '없음'; }
+    const h = p.hp + '/' + p.maxHp; if (this.seen.h !== h) { this.seen.h = h; this.$('hp').innerHTML = Array.from({ length: p.maxHp }, (_, i) => `<i class="${i < p.hp ? 'on' : ''}"></i>`).join(''); this.$('hp').setAttribute('aria-label', tr(`Health ${p.hp} of ${p.maxHp}`, `체력 ${p.hp}, 최대 ${p.maxHp}`)); }
+    if (this.seen.ult !== p.ult) { this.seen.ult = p.ult; const b = this.$('ult'); b.classList.toggle('ready', p.ult > 0); b.setAttribute('aria-label', tr(`Ultimate, ${p.ult} ready`, `필살기, ${p.ult}개`)); this.$('ultN').textContent = p.ult ? (matchMedia('(hover:hover) and (pointer:fine)').matches ? tr(`E key · ${p.ult}`, `E 키 · ${p.ult}개`) : tr(`x${p.ult}`, `${p.ult}개`)) : tr('None', '없음'); }
     this.$('dash').style.setProperty('--cd', 100 - p.dashT / p.dashMax * 100 + '%');
-    if (this.$('boss').hidden !== !boss) this.$('boss').hidden = !boss; if (boss) this.put('bossName', BOSSES[boss.kind || 0].name + (boss.rage ? ' (분노)' : '')); if (boss) this.$('boss').querySelector('i').style.transform = `scaleX(${Math.max(0, boss.hp / boss.max)})`;
+    if (this.$('boss').hidden !== !boss) this.$('boss').hidden = !boss; if (boss) this.put('bossName', tr(BOSSES[boss.kind || 0].name) + (boss.rage ? tr(' (enraged)', ' (분노)') : '')); if (boss) this.$('boss').querySelector('i').style.transform = `scaleX(${Math.max(0, boss.hp / boss.max)})`;
   },
 };
+UI.$('lang').onclick = () => { Lang.ko = !Lang.ko; Store.set('lang', Lang.ko ? 'ko' : 'en'); UI.words(); UI.menu(); };
 UI.$('start').onclick = UI.$('restart2').onclick = () => UI.start();
 UI.$('restart').onclick = () => { if (performance.now() - UI.opened > 350) { UI.enter(); UI.start(); } };   // 사망 직후 연타로 다시 시작되는 것 방지
 UI.$('entry').onsubmit = e => { e.preventDefault(); if (performance.now() - UI.opened < 350) return; UI.enter(); Sound.play('choose'); UI.$('restart').focus(); };
@@ -1120,7 +1146,7 @@ function frame(now) {
 
 /* 새 버전이 올라와 페이지가 다시 열려도 하던 판을 이어 준다 */
 function boot(d = {}) {
-  UI.muteIcon();
+  UI.words();
   document.fonts?.load('40px "Black Han Sans"', [...document.querySelectorAll('h1,h2')].map(h => h.textContent).join('')).catch(() => {});   // 제목 글자를 미리 받아 둔다
   if (d.run?.player) { const n = newState(); S = { ...n, ...d.run, player: { ...n.player, ...d.run.player } }; S.mode === 'level' && S.offer.length ? UI.cards() : (S.mode = 'play', UI.pause()); }
   else { UI.menu(); const q = { hp: 1, speed: 1 }; for (const [t, x, y] of [['muncher', .18, -.25], ['jelly', .33, .08], ['dart', .12, .3], ['hulk', .36, -.34], ['spitter', -.2, -.33]]) World.spawn(t, x * View.w, y * View.h, q); }
@@ -1134,9 +1160,7 @@ hot?.ready ? hot.ready(boot) : boot(hot?.data);
 if (location.hash === '#debug') window.game = { get S() { return S; }, World, FX, UI, View, Input, Sound, difficulty };
 </script>
 <script>
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
+if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 </script>
 </body>
 </html>
