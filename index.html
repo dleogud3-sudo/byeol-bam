@@ -364,11 +364,11 @@ const FX = { parts: [], rings: [], bolts: [], beams: [], texts: [], shake: 0, st
   },
   /* 방어막이 깨질 때: 육각 조각이 튀고 에너지 고리가 퍼진다 */
   shatter(x, y) {
-    this.ring(x, y, '#ffffff', 120, .28, 0, 1); this.ring(x, y, '#62f0d4', 260, .7, 22); this.ring(x, y, '#fff4e2', 170, .5, 10); this.ring(x, y, '#ff5d73', 340, .95, 8);
+    this.ring(x, y, '#9ffbe8', 110, .25, 0, .5); this.ring(x, y, '#62f0d4', 260, .7, 22); this.ring(x, y, '#fff4e2', 170, .5, 10); this.ring(x, y, '#ff5d73', 340, .95, 8);
     for (let i = 0; i < 30; i++) { const a = i / 30 * TAU + rand(-.1, .1), v = rand(160, 560), l = rand(.6, 1.15); this.parts.push({ x: x + Math.cos(a) * SHIELD, y: y + Math.sin(a) * SHIELD, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l, L: l, s: rand(6, 15), shard: rand(0, 9), color: i % 3 ? '#62f0d4' : '#c9fff3' }); }
     this.burst(x, y, '#9ffbe8', 26, 420, 6);
   },
-  ring(x, y, color, R, l = .4, w = 6, fill = 0) { if (this.rings.length < 90) this.rings.push({ x, y, color, R, l, L: l, w, fill }); },
+  ring(x, y, color, R, l = .4, w = 6, fill = 0) { if (fill) { const n = this.rings.reduce((a, q) => a + (q.fill > 0), 0); if (n > 14) return; fill *= Math.min(1, 3 / (n + 1)); } if (this.rings.length < 90) this.rings.push({ x, y, color, R, l, L: l, w, fill }); },
   /* 적 폭발: 흰 섬광, 충격파, 불꽃, 회전하는 파편 */
   boom(x, y, color, r) {
     const big = r > 30;
@@ -430,7 +430,7 @@ const Sound = {
   },
   play(name) {
     if (!this.ctx || this.off) return;
-    const n = performance.now(), gap = { shoot: 55, hit: 45, kill: 45, big: 90, gem: 35, spread: 80, homing: 80 }[name] || 0;
+    const n = performance.now(), gap = { shoot: 55, hit: 45, kill: 45, big: 90, gem: 120, spread: 80, homing: 80 }[name] || 0;
     if (n - (this.last[name] || 0) < gap) return;
     this.last[name] = n; this.sfx[name].call(this);
   },
@@ -444,7 +444,10 @@ const Sound = {
     item() { [0, 5, 9, 12, 17].forEach((s, i) => this.tone(520 * 2 ** (s / 12), 520 * 2 ** (s / 12), .2, 'triangle', .18, this.ctx.currentTime + i * .05)); },
     ult() { this.hiss(1.3, 1400, .7, 0, this.master, 'lowpass'); this.tone(180, 26, 1.3, 'sine', .7); [0, 7, 12, 16, 19].forEach((s, i) => this.tone(330 * 2 ** (s / 12), 660 * 2 ** (s / 12), .6, 'triangle', .14, this.ctx.currentTime + i * .05)); },
     big() { this.hiss(.06, 2400, .25); this.hiss(.7, 800, .6, 0, this.master, 'lowpass'); this.tone(130, 30, .6, 'sine', .55); },
-    gem() { const f = 620 * 2 ** ([0, 2, 4, 7, 9, 12][Math.min(5, S.combo / 8 | 0)] / 12); this.tone(f, f * 1.5, .1, 'sine', .11); },
+    gem() {
+      const t = this.ctx.currentTime, n = this.eat = t - (this.eatAt || 0) < .6 ? Math.min(5, (this.eat || 0) + 1) : 0; this.eatAt = t;
+      [0, 5, 12].forEach((k, i) => { const f = 1175 * 2 ** ((k + [0, 2, 4, 7, 9, 12][n]) / 12); this.tone(f, f, .07 + i * .05, 'sine', .034, t + i * .045); });
+    },
     hurt() {                                                        // 묵직한 충격, 깨지는 소리, 흩어지는 유리 조각
       const t = this.ctx.currentTime; this.tone(120, 28, .7, 'sine', .7); this.hiss(.6, 700, .6, 0, this.master, 'lowpass'); this.hiss(.16, 5200, .4);
       [2100, 2780, 1730, 3300].forEach((f, i) => this.tone(f, f * .8, .18, 'triangle', .07, t + .03 + i * .045));
@@ -610,8 +613,8 @@ const World = {
     S.spits = []; S.raids = [];
     const R = Math.hypot(View.w, View.h) / 2 + 60; Sound.play('ult');
     for (const [c, k, l, w] of [['#fff4e2', .6, .5, 30], ['#ffdc7c', .85, .8, 40], ['#62f0d4', 1, 1.1, 30], ['#ff9ecb', 1.15, 1.4, 20]]) FX.ring(p.x, p.y, c, R * k, l, w);
-    FX.ring(p.x, p.y, '#ffdc7c', R, .7, 0, .8);
-    const a0 = rand(0, TAU); for (let i = 0; i < 12; i++) FX.beams.push({ x: p.x, y: p.y, a: a0 + i * TAU / 12, len: R * 1.1, l: .7, L: .7, w: 26, color: i % 2 ? '#62f0d4' : '#ffdc7c' });
+    FX.ring(p.x, p.y, '#ffdc7c', R * .6, .6, 0, .3);
+    const a0 = rand(0, TAU); for (let i = 0; i < 12; i++) FX.beams.push({ x: p.x, y: p.y, a: a0 + i * TAU / 12, len: R * 1.1, l: .6, L: .6, w: 12, color: i % 2 ? '#62f0d4' : '#ffdc7c' });
     FX.sparkle(p.x, p.y, 60, 1100);
     this.wipe = true;                                                // 필살기로 잡은 해파리는 갈라지지 않는다
     for (const e of S.enemies.slice()) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; if (d < R) this.damage(e, e.type === 'boss' ? e.max * .3 : e.hp + 1, dx / d * 500, dy / d * 500); }
@@ -1139,7 +1142,9 @@ const Renderer = {
     const boss = S.enemies.find(e => e.type === 'boss');
     if (boss && !seen(boss, 0)) { const a = Math.atan2(boss.y - p.y, boss.x - p.x), R = Math.min(W, H) * .4; ctx.save(); ctx.translate(W / 2 + Math.cos(a) * R, H / 2 + Math.sin(a) * R); ctx.rotate(a); ctx.fillStyle = '#ff5d73'; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -13); ctx.lineTo(-4, 0); ctx.lineTo(-10, 13); ctx.fill(); ctx.restore(); }
     for (const g of S.gems) if (g.kind && !seen(g, 0)) { const a = Math.atan2(g.y - p.y, g.x - p.x), R = Math.min(W, H) * .34; ctx.save(); ctx.translate(W / 2 + Math.cos(a) * R, H / 2 + Math.sin(a) * R); ctx.rotate(a); ctx.fillStyle = g.kind === 'ult' ? '#ffdc7c' : '#62f0d4'; ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(-7, -9); ctx.lineTo(-7, 9); ctx.fill(); ctx.restore(); }   // 화면 밖 아이템 방향
-    if (FX.flash > 0) { ctx.globalAlpha = FX.flash * .6; ctx.fillStyle = FX.flashColor; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+    if (FX.flash > 0) {                                              // 번쩍임은 화면 가장자리에만. 전체를 덮으면 순간 하얘져 앞이 안 보인다
+      const q = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .32, W / 2, H / 2, Math.hypot(W, H) * .52); q.addColorStop(0, FX.flashColor + '00'); q.addColorStop(1, FX.flashColor); ctx.globalAlpha = Math.min(.5, FX.flash * .6); ctx.fillStyle = q; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+    }
     const s = Input.stick;
     if (s && (S.mode === 'play' || UI.slim())) { ctx.strokeStyle = '#fff4e266'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.ox, s.oy, 56, 0, TAU); ctx.stroke(); ctx.fillStyle = '#fff4e2aa'; ctx.beginPath(); ctx.arc(s.x, s.y, 24, 0, TAU); ctx.fill(); }
   },
