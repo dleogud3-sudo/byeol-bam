@@ -2319,7 +2319,7 @@ UI.$('bookOpen').onclick = () => UI.book('menu'); UI.$('book2').onclick = () => 
 UI.$('newsOpen').onclick = () => UI.news(); UI.$('newsClose').onclick = () => { UI.show('menu'); UI.$('newsOpen').focus(); };
 UI.$('achOpen').onclick = () => UI.awardList(); UI.$('achClose').onclick = () => { UI.show('menu'); UI.$('achOpen').focus(); };
 UI.$('shopOpen').onclick = () => UI.shop('menu'); UI.$('shop2').onclick = () => { if (performance.now() - UI.opened >= 350) UI.shop('over'); }; UI.$('shopClose').onclick = () => UI.closeShop(); UI.$('shopPlay').onclick = () => { UI.enter(); UI.back === 'over' ? UI.again() : UI.start(); };
-UI.$('start').onclick = () => { if (INTRO[Lang.ko ? 'ko' : 'en'] && !Store.get('intro', false)) UI.film(() => UI.start()); else UI.start(); }; UI.$('restart2').onclick = () => UI.start(); UI.$('introOpen').onclick = () => UI.film(() => UI.$('introOpen').focus());
+UI.$('start').onclick = () => { if (INTRO[Lang.ko ? 'ko' : 'en'] && !sessionStorage.getItem('sen_intro_done')) { try { sessionStorage.setItem('sen_intro_done', '1'); } catch {} UI.film(() => UI.start()); } else UI.start(); }; UI.$('restart2').onclick = () => UI.start(); UI.$('introOpen').onclick = () => UI.film(() => UI.$('introOpen').focus());
 UI.$('introOpen').hidden = !INTRO.en && !INTRO.ko; UI.$('share').onclick = () => UI.share();
 UI.$('revive').onclick = () => UI.revive(); UI.$('restart').onclick = () => UI.again();   // 사망 직후 연타로 다시 시작되는 것 방지
 UI.$('country').onchange = e => { Store.set('country', e.target.value); UI.flag(); };
