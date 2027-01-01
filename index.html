@@ -172,10 +172,10 @@ const clock = t => `${t / 60 | 0}:${String(t % 60 | 0).padStart(2, '0')}`;
 
 const ENEMY = {
   muncher: { r: 17, hp: 12,  speed: 78,  xp: 1, score: 10,  color: '#ff6f8b', from: 0,   weight: 10 },
-  dart:    { r: 14, hp: 9,   speed: 96,  xp: 1, score: 18,  color: '#ff7ad9', from: 25,  weight: 5 },
-  jelly:   { r: 23, hp: 34,  speed: 58,  xp: 2, score: 30,  color: '#b38bff', from: 55,  weight: 4 },
-  spitter: { r: 19, hp: 24,  speed: 66,  xp: 3, score: 40,  color: '#ffb454', from: 50,  weight: 3.2 },
-  hulk:    { r: 36, hp: 150, speed: 44,  xp: 8, score: 120, color: '#ff4d5e', from: 125, weight: 1.6 },
+  dart:    { r: 14, hp: 9,   speed: 96,  xp: 1, score: 18,  color: '#ff7ad9', from: 30,  weight: 5 },
+  jelly:   { r: 23, hp: 34,  speed: 58,  xp: 2, score: 30,  color: '#b38bff', from: 62,  weight: 4 },
+  spitter: { r: 19, hp: 24,  speed: 66,  xp: 3, score: 40,  color: '#ffb454', from: 95,  weight: 3.2 },
+  hulk:    { r: 36, hp: 150, speed: 44,  xp: 8, score: 120, color: '#ff4d5e', from: 170, weight: 1.6 },
   boss:    { r: 74, hp: 950, speed: 52,  xp: 45, score: 1500, color: '#ff5d73', from: 1e9, weight: 0 },
 };
 /* 보스는 90초마다 차례로 나오고, 나올 때마다 단단해진다 */
@@ -195,14 +195,14 @@ const STAGES = [
 
 /* 난이도 곡선: 시간에 따라 오르고, 30초 주기로 숨 돌릴 틈을 준다 */
 function difficulty(t) {
-  const m = t / 60;
+  const m = t / 60, ease = t > STAGE ? 1 + .5 * Math.max(0, 1 - t % STAGE / 10) : 1;   // 새 단계 첫 10초는 적이 천천히 나온다
   return {
-    interval: Math.max(.09, (1.05 / (1 + m * .6 + m * m * .22)) * (1 + .35 * Math.sin(t * TAU / 30))),
-    hp: 1 + m * .28 + m * m * .2,
-    speed: Math.min(1.85, 1 + m * .06 + m * m * .012),
-    shot: Math.min(2.4, .9 + m * .1 + m * m * .035),                                 // 적 미사일 속도
-    volley: Math.min(8, 1 + Math.floor(m * .55 + m * m * .08)),                      // 한 번에 쏘는 적 미사일 수
-    reload: Math.max(.4, 1 / (1 + m * .08 + m * m * .035)),                         // 적이 다시 쏘기까지 걸리는 시간 비율
+    interval: Math.max(.09, (1 / (1 + m * .85 + m * m * .11)) * (1 + .3 * Math.sin(t * TAU / 30)) * ease),
+    hp: 1 + m * .3 + m * m * .1,
+    speed: Math.min(1.85, 1 + m * .05 + m * m * .008),
+    shot: Math.min(2.4, .9 + m * .09 + m * m * .012),                                 // 적 미사일 속도
+    volley: Math.min(8, 1 + Math.floor(m * .45 + m * m * .025)),                      // 한 번에 쏘는 적 미사일 수
+    reload: Math.max(.4, 1 / (1 + m * .08 + m * m * .012)),                         // 적이 다시 쏘기까지 걸리는 시간 비율
   };
 }
 
@@ -235,9 +235,9 @@ const Store = {
 };
 const newState = () => ({
   mode: 'menu', t: 0, score: 0, kills: 0, combo: 0, comboT: 0, topCombo: 0,
-  level: 1, xp: 0, need: need(1), stage: 0, riftT: 7, spawnT: 1, bossT: BOSS_EVERY, bosses: 0, id: 1, bossWarn: false, ultT: 35, coreT: 22, raidT: 65,
+  level: 1, xp: 0, need: need(1), stage: 0, riftT: 7, spawnT: 1, bossT: BOSS_EVERY, bosses: 0, id: 1, bossWarn: false, ultT: 35, coreT: 14, raidT: 125, blasts: [], burstT: 0,
   player: { x: 0, y: 0, vx: 0, vy: 0, r: 13, face: -Math.PI / 2, hp: 5, maxHp: 5, inv: 0, speed: 225,
-    fireT: 0, rate: .4, damage: 13, multi: 1, pierce: 0, orbit: 0, bolt: 0, nova: 0, boltT: 1, novaT: 2,
+    fireT: 0, rate: .34, damage: 17, multi: 1, pierce: 0, orbit: 0, bolt: 0, nova: 0, boltT: 1, novaT: 2,
     spread: 0, laser: 0, homing: 0, spreadT: .5, laserT: .8, homingT: .6, ult: 0,
     magnet: 82, dashT: 0, dashMax: 1.7, dashing: 0, dx: 0, dy: -1 },
   taken: {}, offer: [], rifts: [], raids: [], enemies: [], shots: [], spits: [], gems: [],
@@ -330,20 +330,20 @@ const Sound = {
   },
   play(name) {
     if (!this.ctx || this.muted) return;
-    const n = performance.now(), gap = { shoot: 55, hit: 45, kill: 40, gem: 35, spread: 80, homing: 80 }[name] || 0;
+    const n = performance.now(), gap = { shoot: 55, hit: 45, kill: 45, big: 90, gem: 35, spread: 80, homing: 80 }[name] || 0;
     if (n - (this.last[name] || 0) < gap) return;
     this.last[name] = n; this.sfx[name].call(this);
   },
   sfx: {
-    shoot() { this.tone(rand(820, 900), 320, .09, 'triangle', .09); },
+    shoot() { this.tone(rand(330, 370), 70, .1, 'triangle', .2); this.hiss(.05, 1500, .12); },
     hit() { this.tone(260, 120, .05, 'square', .04); },
-    kill() { this.hiss(.2, 1300, .28); this.tone(rand(190, 250), 42, .2, 'triangle', .28); },
+    kill() { this.hiss(.26, rand(800, 1300), .42, 0, this.master, 'lowpass'); this.tone(rand(150, 200), 34, .24, 'sine', .5); this.hiss(.05, 2600, .16); },
     spread() { this.hiss(.12, 2600, .2); this.tone(420, 150, .11, 'square', .06); },
     laser() { this.tone(760, 250, .26, 'sine', .11); this.tone(765, 254, .3, 'sine', .07); this.tone(380, 125, .3, 'triangle', .07); this.hiss(.16, 1100, .035, 0, this.master, 'lowpass'); },
     homing() { this.hiss(.2, 1900, .16); this.tone(240, 620, .18, 'triangle', .1); },
     item() { [0, 5, 9, 12, 17].forEach((s, i) => this.tone(520 * 2 ** (s / 12), 520 * 2 ** (s / 12), .2, 'triangle', .18, this.ctx.currentTime + i * .05)); },
     ult() { this.hiss(1.3, 1400, .7, 0, this.master, 'lowpass'); this.tone(180, 26, 1.3, 'sine', .7); [0, 7, 12, 16, 19].forEach((s, i) => this.tone(330 * 2 ** (s / 12), 660 * 2 ** (s / 12), .6, 'triangle', .14, this.ctx.currentTime + i * .05)); },
-    big() { this.hiss(.6, 700, .5, 0, this.master, 'lowpass'); this.tone(130, 30, .6, 'sine', .55); },
+    big() { this.hiss(.06, 2400, .25); this.hiss(.7, 800, .6, 0, this.master, 'lowpass'); this.tone(130, 30, .6, 'sine', .55); },
     gem() { const f = 620 * 2 ** ([0, 2, 4, 7, 9, 12][Math.min(5, S.combo / 8 | 0)] / 12); this.tone(f, f * 1.5, .1, 'sine', .11); },
     hurt() { this.hiss(.3, 900, .45, 0, this.master, 'lowpass'); this.tone(330, 55, .36, 'sawtooth', .28); },
     dash() { this.hiss(.24, 3200, .28); },
@@ -481,7 +481,7 @@ const World = {
     Sound.play('warn');
   },
   rifts(dt) {
-    if ((S.riftT -= dt) <= 0) { S.riftT = Math.max(4.5, 10 - S.t / 45); this.rift(S.t > 60 && Math.random() < .35 ? 'dart' : 'muncher', 3 + Math.min(6, S.t / 40 | 0)); }
+    if ((S.riftT -= dt) <= 0) { S.riftT = Math.max(4.5, 11 - S.t / 50); this.rift(S.t > 90 && Math.random() < .35 ? 'dart' : 'muncher', 3 + Math.min(6, S.t / 50 | 0)); }
     for (const q of S.rifts) if ((q.l -= dt) <= 0) {
       FX.ring(q.x, q.y, '#ff5d73', 80, .35, 9); FX.burst(q.x, q.y, '#ff8b9b', 12, 240, 5);
       for (let i = 0; i < q.n; i++) { const a = i / q.n * TAU, e = this.spawn(q.type, q.x + Math.cos(a) * 20, q.y + Math.sin(a) * 20); if (e) { e.kx = Math.cos(a) * 190; e.ky = Math.sin(a) * 190; } }
@@ -492,8 +492,8 @@ const World = {
   raids(dt) {
     const p = S.player, m = S.t / 60, D = difficulty(S.t);
     if ((S.raidT -= dt) <= 0) {
-      S.raidT = Math.max(4.2, 13 - m * 1.5); Sound.play('warn');
-      const a = rand(0, TAU), R = Math.hypot(View.w, View.h) / 2 + 30, n = Math.min(12, 2 + Math.floor(m * 1.4)), gap = 84;
+      S.raidT = Math.max(4.5, 15 - m * 1.4); Sound.play('warn');
+      const a = rand(0, TAU), R = Math.hypot(View.w, View.h) / 2 + 30, n = Math.min(12, 1 + Math.floor(m * .9)), gap = 84;
       for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * gap; S.raids.push({ x: p.x - Math.cos(a) * R - Math.sin(a) * o, y: p.y - Math.sin(a) * R + Math.cos(a) * o, a, R, l: 1, L: 1 }); }
     }
     for (const q of S.raids) if ((q.l -= dt) <= 0 && S.spits.length < MAX_SPITS) S.spits.push({ x: q.x, y: q.y, vx: Math.cos(q.a) * 250 * D.shot, vy: Math.sin(q.a) * 250 * D.shot, r: 8, life: 2 * q.R / (250 * D.shot) + .3 });
@@ -528,7 +528,7 @@ const World = {
   },
   stage() {
     const n = Math.floor(S.t / STAGE); if (n === S.stage) return;
-    S.stage = n; FX.fade = 0; Sound.play('stage'); FX.text(S.player.x, S.player.y - 120, STAGES[n % STAGES.length].name, '#ffdc7c', 30, 2);
+    S.stage = n; FX.fade = 0; Sound.play('stage'); FX.text(S.player.x, S.player.y - 120, `${n + 1}단계 ${STAGES[n % STAGES.length].name}`, '#ffdc7c', 30, 2);
   },
   spawner(dt) {
     const d = difficulty(S.t);
@@ -546,7 +546,7 @@ const World = {
     }
     if (S.bossT <= 0) {
       S.bossT = BOSS_EVERY; const kind = S.bosses++ % BOSSES.length, B = BOSSES[kind], b = this.spawn('boss'); S.bossWarn = false;
-      b.kind = kind; b.hp = b.max *= .8 + S.bosses * .3; b.r *= 1 + Math.min(.35, (S.bosses - 1) * .07); b.wait = 1.6;
+      b.kind = kind; b.hp = b.max *= .6 + S.bosses * .3; b.r *= 1 + Math.min(.35, (S.bosses - 1) * .07); b.wait = 1.6;
       Sound.play('boss'); FX.hit(30); FX.glare(B.color, .5); FX.ring(b.x, b.y, B.color, 420, 1, 26);
       FX.text(S.player.x, S.player.y + 120, B.name + ' 등장!', '#ffb3be', 36, 2.2);
     }
@@ -569,12 +569,14 @@ const World = {
   damage(e, n, kx = 0, ky = 0) {
     if (e.dead) return;
     e.hp -= n; e.flash = .09; const m = Math.min(1, 300 / (e.r * e.r)); e.kx += kx * m; e.ky += ky * m;
-    FX.text(e.x, e.y - e.r, Math.round(n), '#fff4e2', n > 30 ? 20 : 14);
+    if (!this.quiet) FX.text(e.x, e.y - e.r, Math.round(n), '#fff4e2', n > 30 ? 20 : 14);
     if (e.hp > 0) return Sound.play('hit');
     const d = ENEMY[e.type]; e.dead = true;
     S.kills++; S.combo++; S.comboT = 2.6; S.topCombo = Math.max(S.topCombo, S.combo);
     S.score += d.score * this.multiplier();
-    const big = e.r > 30;
+    const big = e.r > 30, B = (S.blasts ||= []);
+    if (!this.wipe && B.length < 24) B.push({ x: e.x, y: e.y, r: big ? 210 : e.r * 1.6 + 38, t: .07, dmg: S.player.damage * (big ? 2.4 : .6), big });
+    if (!this.wipe && S.combo % 30 === 0 && S.t > (S.burstT || 0)) { S.burstT = S.t + 5; B.push({ x: e.x, y: e.y, r: 260, t: .1, dmg: S.player.damage * 3, big: true, combo: S.combo }); }
     FX.boom(e.x, e.y, d.color, e.r);
     FX.text(e.x, e.y + 6, '+' + Math.round(d.score * this.multiplier()), '#ffdc7c', big ? 28 : 17);
     if (big) FX.hit(22, .09); else if (FX.rest <= 0) { FX.chill = .05; FX.rest = .3; FX.hit(4); }   // 작은 처치는 적만 잠깐 멈춘다. 전체를 멈추면 이동이 버벅인다
@@ -589,6 +591,18 @@ const World = {
     else if (S.ultT <= 0) { S.ultT = rand(42, 60); drop('ult'); }
     else if (S.coreT <= 0) { S.coreT = rand(32, 46); drop('core'); }
     if (e.type === 'jelly' && !this.wipe) for (const a of [0, TAU / 3, TAU * 2 / 3]) { const b = this.spawn('muncher', e.x + Math.cos(a) * 14, e.y + Math.sin(a) * 14); if (!b) break; b.r = 11; b.hp = b.max *= .5; b.kx = Math.cos(a) * 260; b.ky = Math.sin(a) * 260; }
+  },
+  /* 터진 적은 잠깐 뒤 주변까지 터뜨린다. 30연속마다 더 크게 터진다 */
+  blasts(dt) {
+    const all = S.blasts || [], now = all.filter(q => (q.t -= dt) <= 0); S.blasts = all.filter(q => q.t > 0);
+    for (const q of now) {
+      FX.ring(q.x, q.y, q.big ? '#ffdc7c' : '#ffb454', q.r, q.big ? .45 : .24, 0, q.big ? .8 : .45); FX.ring(q.x, q.y, '#fff4e2', q.r, q.big ? .5 : .26, q.big ? 18 : 7);
+      if (q.big) { FX.hit(20, .03); FX.sparkle(q.x, q.y, 16, 620); Sound.play('big'); }
+      if (q.combo) FX.text(q.x, q.y - 40, `${q.combo}연속 대폭발!`, '#ffdc7c', 34, 1.3);
+      this.quiet = true;                                             // 연쇄 폭발은 피해 숫자를 띄우지 않는다
+      for (const e of S.enemies) { const dx = e.x - q.x, dy = e.y - q.y, d = Math.hypot(dx, dy) || 1; if (!e.dead && d < q.r + e.r) this.damage(e, q.dmg, dx / d * 260, dy / d * 260); }
+      this.quiet = false;
+    }
   },
   multiplier: () => 1 + Math.min(4, Math.floor(S.combo / 10) * .5),
 
@@ -612,21 +626,21 @@ const World = {
     p.fireT -= dt;
     if (p.fireT <= 0 && target) {
       p.fireT = p.rate; const a = Math.atan2(target.y - p.y, target.x - p.x);
-      for (let i = 0; i < p.multi; i++) { const b = a + (i - (p.multi - 1) / 2) * .15; S.shots.push({ x: p.x + Math.cos(b) * 16, y: p.y + Math.sin(b) * 16, vx: Math.cos(b) * 640, vy: Math.sin(b) * 640, r: 7, life: .95, pierce: p.pierce, hit: [] }); }
-      Sound.play('shoot');
+      for (let i = 0; i < p.multi; i++) { const b = a + (i - (p.multi - 1) / 2) * .15; S.shots.push({ x: p.x + Math.cos(b) * 16, y: p.y + Math.sin(b) * 16, vx: Math.cos(b) * 720, vy: Math.sin(b) * 720, r: 10, life: .95, pierce: p.pierce, hit: [] }); }
+      const mx = p.x + Math.cos(a) * 24, my = p.y + Math.sin(a) * 24; FX.ring(mx, my, '#fff4e2', 30, .1, 0, .9); FX.hit(2.5); Sound.play('shoot');   // 총구 불꽃
     }
     const aim = target ? Math.atan2(target.y - p.y, target.x - p.x) : 0;
     const fire = (a, v, o) => S.shots.push({ x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 7, life: .95, pierce: 0, hit: [], ...o });
     if (p.spread && (p.spreadT -= dt) <= 0 && target) {
       const full = p.spread >= FORM_MAX, n = full ? 22 : 4 + p.spread; p.spreadT = 1.55 - p.spread * .1;
-      for (let i = 0; i < n; i++) fire(full ? aim + i / n * TAU : aim + (i / (n - 1) - .5) * 1.05, rand(560, 680), { kind: 'spread', dmg: p.damage * (.5 + p.spread * .07), life: full ? .7 : .5, pierce: full ? 1 : 0 });
+      for (let i = 0; i < n; i++) fire(full ? aim + i / n * TAU : aim + (i / (n - 1) - .5) * 1.05, rand(560, 680), { kind: 'spread', dmg: p.damage * (.6 + p.spread * .08), life: full ? .7 : .5, pierce: full ? 1 : 0 });
       FX.ring(p.x, p.y, '#fff09a', 46, .2, 6); Sound.play('spread');
     }
     if (p.laser && (p.laserT -= dt) <= 0 && target) {
       const lv = p.laser, w = 15 + lv * 3, len = 760; p.laserT = 2.3 - lv * .2; Sound.play('laser');
       for (const o of lv >= FORM_MAX ? [-.38, 0, .38] : [0]) {
         const a = aim + o, c = Math.cos(a), s = Math.sin(a); FX.beams.push({ x: p.x, y: p.y, a, len, l: .26, L: .26, w, color: '#62f0d4' });
-        for (const [e] of near) { const dx = e.x - p.x, dy = e.y - p.y, along = dx * c + dy * s; if (along > -e.r && along < len && Math.abs(dy * c - dx * s) < e.r + w / 2) { this.damage(e, p.damage * (1.2 + lv * .35), c * 160, s * 160); FX.burst(e.x, e.y, '#62f0d4', 3, 220, 5); } }
+        for (const [e] of near) { const dx = e.x - p.x, dy = e.y - p.y, along = dx * c + dy * s; if (along > -e.r && along < len && Math.abs(dy * c - dx * s) < e.r + w / 2) { this.damage(e, p.damage * (1.6 + lv * .4), c * 160, s * 160); FX.burst(e.x, e.y, '#62f0d4', 3, 220, 5); } }
       }
     }
     if (p.homing && (p.homingT -= dt) <= 0 && target) {
@@ -642,8 +656,8 @@ const World = {
       s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
       for (const e of Physics.at(s.x, s.y)) {
         if (e.dead || s.hit.includes(e.id) || !Physics.touch(s, e)) continue;
-        s.hit.push(e.id); this.damage(e, s.dmg ?? p.damage, s.vx * .28, s.vy * .28); FX.burst(s.x, s.y, '#ffdc7c', 4, 170, 4);
-        if (s.kind === 'homing') { const R = 62 + p.homing * 7; FX.ring(s.x, s.y, '#62f0d4', R, .3, 8, .4); for (const [o] of near) if (o !== e && (o.x - s.x) ** 2 + (o.y - s.y) ** 2 < (R + o.r) ** 2) this.damage(o, s.dmg * .55); }
+        s.hit.push(e.id); this.damage(e, s.dmg ?? p.damage, s.vx * .4, s.vy * .4); FX.burst(s.x, s.y, '#ffdc7c', 6, 260, 5); FX.ring(s.x, s.y, '#fff4e2', 26, .12, 0, .8);
+        if (s.kind === 'homing') { const R = 76 + p.homing * 9; FX.ring(s.x, s.y, '#62f0d4', R, .3, 8, .4); for (const [o] of near) if (o !== e && (o.x - s.x) ** 2 + (o.y - s.y) ** 2 < (R + o.r) ** 2) this.damage(o, s.dmg * .55); }
         if (s.pierce-- <= 0) { s.life = 0; break; }
       }
     }
@@ -731,7 +745,7 @@ const World = {
   step(dt) {
     S.t += dt; if ((S.comboT -= dt) <= 0) S.combo = 0;
     this.stage(); this.player(dt); this.spawner(dt); this.rifts(dt); this.raids(dt); S.ultT -= dt; S.coreT -= dt; Physics.rebuild(S.enemies); Physics.separate(S.enemies, dt);
-    this.weapons(dt); this.enemies(FX.chill > 0 ? dt * .1 : dt); FX.chill -= dt;
+    this.weapons(dt); this.blasts(dt); this.enemies(FX.chill > 0 ? dt * .1 : dt); FX.chill -= dt;
     S.enemies = S.enemies.filter(e => !e.dead); S.shots = S.shots.filter(s => s.life > 0); S.spits = S.spits.filter(s => s.life > 0);
     this.gems(dt); S.gems = S.gems.filter(g => !g.dead);
   },
@@ -943,8 +957,8 @@ const Renderer = {
     for (const s of S.shots) {
       const a = Math.atan2(s.vy, s.vx);
       if (s.kind === 'spread') { this.glow(s.x, s.y, 15, '#fff09a', Math.min(1, s.life * 5)); continue; }
-      if (s.kind === 'homing') { ctx.globalAlpha = .9; ctx.strokeStyle = '#62f0d4'; ctx.lineCap = 'round'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(s.x - Math.cos(a) * 16, s.y - Math.sin(a) * 16); ctx.lineTo(s.x, s.y); ctx.stroke(); this.glow(s.x, s.y, 20, '#62f0d4'); continue; } ctx.globalAlpha = .9; ctx.strokeStyle = '#ffb454'; ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(s.x - Math.cos(a) * 24, s.y - Math.sin(a) * 24); ctx.lineTo(s.x, s.y); ctx.stroke();
-      this.glow(s.x, s.y, 17, '#ffdc7c');
+      if (s.kind === 'homing') { ctx.globalAlpha = .9; ctx.strokeStyle = '#62f0d4'; ctx.lineCap = 'round'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(s.x - Math.cos(a) * 16, s.y - Math.sin(a) * 16); ctx.lineTo(s.x, s.y); ctx.stroke(); this.glow(s.x, s.y, 20, '#62f0d4'); continue; } ctx.globalAlpha = .9; ctx.strokeStyle = '#ff9a3d'; ctx.lineCap = 'round'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(s.x - Math.cos(a) * 32, s.y - Math.sin(a) * 32); ctx.lineTo(s.x, s.y); ctx.stroke();
+      this.glow(s.x, s.y, 25, '#ffdc7c');
     }
     for (const q of FX.parts) if (q.star !== undefined) { const u = q.l / q.L, k = q.s * (calm ? .8 : .6 + .4 * Math.sin(now * 22 + q.star * 7)) * Math.min(1, u * 2); this.glow(q.x, q.y, k * 1.8, q.color, u * .5); ctx.globalAlpha = Math.min(1, u * 2); ctx.fillStyle = q.color; this.star(q.x, q.y, k, q.star, 4, .2); ctx.fill(); } else if (q.shard === undefined) this.glow(q.x, q.y, q.s * 2.2 * (q.l / q.L), q.color, Math.min(1, q.l / q.L * 1.5));
     for (const q of FX.rings) { const u = 1 - q.l / q.L; if (q.fill) { this.glow(q.x, q.y, Math.max(1, q.R * (.45 + .55 * (1 - (1 - u) ** 3))), q.color, (1 - u) * q.fill * (calm ? .4 : 1)); continue; } ctx.globalAlpha = 1 - u; ctx.strokeStyle = q.color; ctx.lineWidth = q.w * (1 - u) + .5; ctx.beginPath(); ctx.arc(q.x, q.y, q.R * (1 - (1 - u) ** 3), 0, TAU); ctx.stroke(); }
