@@ -115,19 +115,25 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .box .row{justify-content:center}
 #over{place-items:safe center;padding-bottom:56px}
 #over #result{margin-bottom:16px}
-#entry{margin:0 auto 14px;width:min(360px,100%)}
+#entry{margin:0 auto 14px;padding:14px;width:min(430px,100%);border-radius:20px;background:#2a1440e6;box-shadow:inset 0 0 0 1px #ffffff26}
+#entry.first{box-shadow:inset 0 0 0 2px var(--butter),0 0 34px #ffdc7c33}
+#pick{position:relative;display:grid;flex:none;border-radius:12px;background:#ffffff1a}#pick:hover{background:#ffffff2e}#pick:focus-within{outline:3px solid var(--aqua);outline-offset:2px}
+#flag{display:flex;align-items:center;gap:7px;padding:0 10px}#flag .flag{width:36px;height:24px}#flag svg:last-child{width:11px;height:8px;fill:none;stroke:var(--soft);stroke-width:2}
+#country{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:16px "Malgun Gothic",sans-serif;color:#111;background:#fff}
+.flag{stroke:none;stroke-linecap:butt;stroke-linejoin:miter;border-radius:3px;box-shadow:0 0 0 1px #0004}#ranks .flag{width:24px;height:16px;margin-right:8px;vertical-align:-2px}
 #entry[hidden]+#ranks{margin-top:0}
-#entry label{display:block;margin-bottom:6px;color:var(--butter);font-weight:700}
+#entry label{display:block;margin-bottom:10px;color:var(--butter);font-weight:700;font-size:18px}
 #entry div{display:flex;gap:8px}
-#nick{flex:1;min-width:0;padding:8px 14px;border:2px solid var(--butter);border-radius:14px;background:#12061f;color:var(--ink);font:700 22px/1.3 "IBM Plex Sans KR","Malgun Gothic",sans-serif;text-align:center;letter-spacing:.08em;user-select:text;-webkit-user-select:text}
+#nick{flex:1;min-width:0;padding:8px 10px;border:2px solid #ffffff3d;border-radius:12px;background:#12061f;color:var(--ink);font:700 22px/1.3 "IBM Plex Sans KR","Malgun Gothic",sans-serif;text-align:center;letter-spacing:.08em;user-select:text;-webkit-user-select:text}
+#nick:focus{border-color:var(--butter)}
 #nick:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
 #nick::placeholder{color:#ffffff40}
-#entry .go{padding:10px 20px}
+#entry .go{padding:10px 18px;border-radius:12px}
 #ranks{list-style:none;margin:0 auto 18px;padding:0;width:min(360px,100%);font-variant-numeric:tabular-nums}
 #ranks li{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 14px;border-radius:12px;text-align:left}
 #ranks li span{color:var(--soft);font-weight:600}#ranks li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ranks .top{margin-bottom:4px;padding:9px 14px;background:var(--butter);color:#2b1526;font-size:20px}
-#ranks .top span{color:#2b1526;display:flex;align-items:center;gap:4px}#ranks .top svg{width:20px;height:20px;fill:currentColor;stroke:none}
+#ranks .top span{color:#2b1526;display:flex;align-items:center;gap:4px}#ranks .top span svg{width:20px;height:20px;fill:currentColor;stroke:none}
 #ranks .me:not(.top){background:#62f0d42b;box-shadow:inset 0 0 0 2px var(--aqua)}#ranks .me.top{box-shadow:0 0 0 3px var(--aqua)}
 @media(max-width:620px){
  #cards{grid-template-columns:1fr;gap:10px}
@@ -193,7 +199,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 
 <section id="over" class="screen" role="dialog" aria-modal="true" aria-labelledby="oTitle" hidden>
   <div class="box"><h2 id="oTitle" data-t="Lights out|등불이 꺼졌습니다"></h2><p id="oNote"></p><dl id="result"></dl>
-    <form id="entry" hidden><label for="nick" id="entryLabel"></label><div><input id="nick" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button class="go" data-t="Save|등록"></button></div></form>
+    <form id="entry" hidden><label for="nick" id="entryLabel"></label><div><span id="pick"><span id="flag"></span><select id="country" data-a="Country|나라"></select></span><input id="nick" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button class="go" data-t="Save|등록"></button></div></form>
     <ol id="ranks" data-a="Ranking|순위표"></ol><div class="row"><button class="go" id="revive" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 9v6l5-3z"/></svg><span data-t="Watch ad to continue|광고 보고 이어하기"></span></button><button class="go" id="restart" data-t="Play again|다시 켜기"></button><button class="alt" id="shop2"></button></div></div>
 </section>
 
@@ -216,18 +222,27 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
    게임 사이트 연결 (CrazyGames SDK v3). 제출용 파일에만 SDK가 들어 있고, 없으면 아무 일도 하지 않는다
    광고는 <meta name="portal-ads" content="on">일 때만 요청한다. 플레이 중에는 광고를 띄우지 않는다
    ============================================================ */
+/* 사이트마다 부품 하나. 새 사이트는 같은 여섯 가지만 채워 SITES에 더하면 되고, 게임 쪽은 고치지 않는다.
+   open: 연결하고 쓸 수 있으면 true / play: 플레이 시작과 멈춤 / happy: 신나는 순간 / show: 광고 / store: 저장소 / mute: 사이트 음소거 */
+const SITES = [{
+  sdk: null,
+  async open() { const k = window.CrazyGames?.SDK; if (!k) return false; await k.init(); this.sdk = k; return ['crazygames', 'local'].includes(k.environment); },
+  play(v) { this.sdk.game[v ? 'gameplayStart' : 'gameplayStop'](); },
+  happy() { this.sdk.game.happytime(); },
+  show(type, { start, done, fail }) { this.sdk.ad.requestAd(type, { adStarted: start, adFinished: done, adError: fail }); },   // type: midgame 또는 rewarded
+  store() { return this.sdk.data; },
+  mute(f) { const g = this.sdk.game, m = v => f(!!v?.muteAudio); m(g.settings); g.addSettingsChangeListener(m); },
+}];
 const Portal = {
-  sdk: null, ads: false, on: false, busy: false, since: 2,
+  site: null, ads: false, on: false, busy: false, since: 2,
   async init() {
-    const k = window.CrazyGames?.SDK; if (!k) return;
-    try {
-      await Promise.race([k.init(), new Promise((_, no) => setTimeout(() => no(Error('시간 초과')), 4000))]);
-      if (!['crazygames', 'local'].includes(k.environment)) return;
-      this.sdk = k; this.ads = document.querySelector('meta[name="portal-ads"]')?.content === 'on';
+    for (const q of SITES) try {
+      const ok = await Promise.race([q.open(), new Promise((_, no) => setTimeout(() => no(Error('시간 초과')), 4000))]);
+      if (ok) { this.site = q; this.ads = document.querySelector('meta[name="portal-ads"]')?.content === 'on'; return; }
     } catch { /* 연결이 안 돼도 게임은 그대로 된다 */ }
   },
-  call(name) { try { this.sdk?.game[name](); } catch { /* 무시 */ } },
-  play(v) { if (v !== this.on) { this.on = v; this.call(v ? 'gameplayStart' : 'gameplayStop'); } },
+  call(name, ...a) { try { return this.site?.[name](...a); } catch { /* 무시 */ } },
+  play(v) { if (v !== this.on) { this.on = v; this.call('play', v); } },
   /* 광고를 보여 주고 끝까지 봤으면 true. 실패하면 false이고 보상은 없다 */
   ad(type) {
     if (!this.ads || this.busy) return Promise.resolve(false);
@@ -235,8 +250,8 @@ const Portal = {
       let open = true; this.busy = true; UI.$('adwait').hidden = false;
       const end = ok => { Sound.hush('ad', false); if (!open) return; open = false; clearTimeout(t); this.busy = false; UI.$('adwait').hidden = true; done(ok); };
       const t = setTimeout(() => end(false), 10000);              // 답이 없으면 게임을 계속한다
-      const cb = { adStarted: () => { clearTimeout(t); Sound.hush('ad', true); if (!open) UI.pause(); }, adFinished: () => end(true), adError: () => end(false) };
-      try { this.sdk.ad.requestAd(type, cb); } catch { end(false); }
+      const cb = { start: () => { clearTimeout(t); Sound.hush('ad', true); if (!open) UI.pause(); }, done: () => end(true), fail: () => end(false) };
+      try { this.site.show(type, cb); } catch { end(false); }
     });
   },
 };
@@ -267,6 +282,7 @@ const BOSSES = [
   { name: ['Spiral Eye', '소용돌이 눈'], color: '#a56bff' },                          // 나선으로 도는 미사일
   { name: ['Burning Fang', '불타는 이빨'], color: '#ff8a3c' },                          // 예고 뒤 돌진, 멈추며 폭발
 ];
+const GUARD = 12;                                                    // 방어막이 다시 차는 데 걸리는 초
 const BOSS_EVERY = 90, MAX_ENEMIES = 260, MAX_SPITS = 240, STAGE = 60;
 const need = lv => Math.round(3 + lv * 2.1 + lv * lv * .16);      // 다음 레벨까지 필요한 별 조각
 const STAGES = [
@@ -281,7 +297,7 @@ function difficulty(t) {
   const m = t / 60, ease = t > STAGE ? 1 + .5 * Math.max(0, 1 - t % STAGE / 10) : 1;   // 새 단계 첫 10초는 적이 천천히 나온다
   return {
     interval: Math.max(.09, (1 / (1 + m * .85 + m * m * .11)) * (1 + .3 * Math.sin(t * TAU / 30)) * ease),
-    hp: 1 + m * .3 + m * m * .1,
+    hp: 1 + m * .3 + m * m * .1 + Math.max(0, m - 3) ** 3 * .07,                    // 3분 뒤부터 더 단단해진다
     speed: Math.min(1.85, 1 + m * .05 + m * m * .008),
     shot: Math.min(2.4, .9 + m * .09 + m * m * .012),                                 // 적 미사일 속도
     volley: Math.min(8, 1 + Math.floor(m * .45 + m * m * .025)),                      // 한 번에 쏘는 적 미사일 수
@@ -297,7 +313,7 @@ const UPGRADES = {
   laser:  { name: FORMS.laser[0], max: FORM_MAX, text: ['Pierces every enemy in a line', '한 줄로 선 적을 모두 꿰뚫습니다'], last: ['Triple Beam: fires three ways', '삼중 광선: 세 갈래로 쏩니다'], apply: p => p.laser++ },
   homing: { name: FORMS.homing[0], max: FORM_MAX, text: ['Chases enemies and explodes', '적을 쫓아가 터지는 탄을 쏩니다'], last: ['Meteor Swarm: launches 9 at once', '유성 떼: 9발을 한꺼번에 쏩니다'], apply: p => p.homing++ },
   rate:   { name: ['Quick Fuse', '빠른 심지'], max: 6, text: ['Fire rate +18%', '발사 속도가 18% 빨라집니다'], apply: p => p.rate *= .847 },
-  damage: { name: ['Hot Light', '뜨거운 빛'], max: 6, text: ['Shot damage +30%', '빛줄기 피해가 30% 늘어납니다'], apply: p => p.damage *= 1.3 },
+  damage: { name: ['Hot Light', '뜨거운 빛'], max: 6, text: ['Shot damage +35%', '빛줄기 피해가 35% 늘어납니다'], apply: p => p.damage *= 1.35 },
   multi:  { name: ['Split Light', '갈라진 빛'], max: 4, text: ['+1 shot per volley', '한 번에 쏘는 빛줄기가 1개 늘어납니다'], apply: p => p.multi++ },
   pierce: { name: ['Piercing Light', '꿰뚫는 빛'], max: 4, text: ['Shots pierce 1 more enemy', '빛줄기가 적을 1마리 더 관통합니다'], apply: p => p.pierce++ },
   orbit:  { name: ['Orbiting Moon', '맴도는 달'], max: 5, text: ['+1 moon circling you', '주위를 도는 달이 1개 늘어납니다'], apply: p => p.orbit++ },
@@ -311,7 +327,7 @@ const UPGRADES = {
 /* 영구 강화: 판이 끝나도 남는다. 별가루로 산다. cost 길이가 최대 단계 */
 const GOODS = {
   heart: { name: ['Bigger Lamp', '큰 등불'], text: ['Start with +1 health', '체력이 1 늘어난 채로 시작합니다'], cost: [60, 240], apply: (p, n) => { p.hp = p.maxHp += n; } },
-  light: { name: ['Brighter Light', '밝은 빛'], text: ['Shot damage +5%', '빛줄기 피해가 5% 늘어납니다'], cost: [30, 80, 160, 300], apply: (p, n) => { p.damage *= 1 + n * .05; } },
+  light: { name: ['Brighter Light', '밝은 빛'], text: ['Shot damage +8%', '빛줄기 피해가 8% 늘어납니다'], cost: [30, 80, 160, 300], apply: (p, n) => { p.damage *= 1 + n * .08; } },
   wing:  { name: ['Light Wings', '가벼운 날개'], text: ['Move 3% faster', '이동이 3% 빨라집니다'], cost: [30, 90, 200], apply: (p, n) => { p.speed *= 1 + n * .03; } },
   call:  { name: ['Star Net', '별 그물'], text: ['Pull in star shards from 15% farther', '별 조각을 15% 더 멀리서 끌어옵니다'], cost: [25, 70, 150], apply: (p, n) => { p.magnet *= 1 + n * .15; } },
   spark: { name: ['First Spark', '첫 불꽃'], text: ['Start with one ultimate', '필살기 1개를 들고 시작합니다'], cost: [180], apply: p => { p.ult = 1; } },
@@ -334,7 +350,7 @@ const REST = { name: ['Warm Rest', '따뜻한 휴식'], text: ['Heal 2 and gain 
    2. STATE: 게임 상태 관리 (저장 가능한 순수 데이터)
    ============================================================ */
 const Store = {
-  box(f) { try { if (Portal.sdk) return f(Portal.sdk.data); } catch { /* 사이트 저장소가 꺼져 있으면 기기에 저장 */ } return f(localStorage); },
+  box(f) { try { if (Portal.site) return f(Portal.site.store()); } catch { /* 사이트 저장소가 꺼져 있으면 기기에 저장 */ } return f(localStorage); },
   get(k, d) { try { return JSON.parse(this.box(b => b.getItem('starnight.' + k))) ?? d; } catch { return d; } },
   set(k, v) { try { this.box(b => b.setItem('starnight.' + k, JSON.stringify(v))); } catch { /* 저장소가 막혀도 게임은 계속 */ } },
 };
@@ -342,8 +358,8 @@ const Store = {
 const newState = () => ({
   mode: 'menu', t: 0, score: 0, kills: 0, combo: 0, comboT: 0, topCombo: 0,
   level: 1, xp: 0, need: need(1), stage: 0, riftT: 7, spawnT: 1, bossT: BOSS_EVERY, bosses: 0, id: 1, bossWarn: false, ultT: 35, coreT: 6, slain: 0, hits: 0, tip: 9, tipT: 0, moved: 0, lastT: 0, raidT: 125, revived: false, blasts: [], burstT: 0,
-  player: { x: 0, y: 0, vx: 0, vy: 0, r: 13, face: -Math.PI / 2, hp: 5, maxHp: 5, inv: 0, speed: 225,
-    fireT: 0, rate: .34, damage: 17, multi: 1, pierce: 0, orbit: 0, bolt: 0, nova: 0, boltT: 1, novaT: 2,
+  player: { x: 0, y: 0, vx: 0, vy: 0, r: 13, face: -Math.PI / 2, hp: 5, maxHp: 5, inv: 0, speed: 225, guard: 1, guardT: 0, rage: 0,
+    fireT: 0, rate: .34, damage: 23, multi: 1, pierce: 0, orbit: 0, bolt: 0, nova: 0, boltT: 1, novaT: 2,
     spread: 0, laser: 0, homing: 0, spreadT: .5, laserT: .8, homingT: .6, ult: 0,
     magnet: 82, dashT: 0, dashMax: 1.7, dashing: 0, dx: 0, dy: -1 },
   taken: {}, offer: [], rifts: [], raids: [], enemies: [], shots: [], spits: [], gems: [],
@@ -355,13 +371,41 @@ let S = newState();
 let best = Store.get('best', 0);
 
 /* 이 기기에 저장되는 순위표. 10등까지 남긴다 */
+/* 국기: 윈도에서는 국기 이모지가 글자로 보여서 직접 그린다. 30x20 칸 */
+const Flag = (() => {
+  const R = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`, H = (...c) => c.map((q, i) => R(0, i * 20 / c.length, 30, 20 / c.length + .1, q)).join(''), V = (...c) => c.map((q, i) => R(i * 30 / c.length, 0, 30 / c.length + .1, 20, q)).join('');
+  const O = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`, P = (d, c) => `<path d="${d}" fill="${c}"/>`, L = (d, c, w) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+  const star = (x, y, r, c) => P('M' + Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .4 : r; return (x + Math.cos(a) * q).toFixed(2) + ' ' + (y + Math.sin(a) * q).toFixed(2); }).join('L') + 'Z', c);
+  const jack = R(0, 0, 30, 20, '#012169') + L('M0 0L30 20M30 0L0 20', '#fff', 4) + L('M0 0L30 20M30 0L0 20', '#c8102e', 1.4) + L('M15 0V20M0 10H30', '#fff', 6.6) + L('M15 0V20M0 10H30', '#c8102e', 4);
+  const bars = (x, y, a, n) => `<g transform="translate(${x} ${y}) rotate(${a})">` + [0, 1, 2].map(i => R(-2.5, i * 1.3 - 1.8, 5, .9, '#111') + (n >> i & 1 ? R(-.35, i * 1.3 - 1.9, .7, 1.1, '#fff') : '')).join('') + '</g>';
+  const art = {
+    KR: R(0, 0, 30, 20, '#fff') + '<g transform="rotate(33.7 15 10)">' + P('M10 10a5 5 0 0 1 10 0z', '#cd2e3a') + P('M10 10a5 5 0 0 0 10 0z', '#0047a0') + O(12.5, 10, 2.5, '#cd2e3a') + O(17.5, 10, 2.5, '#0047a0') + '</g>' + bars(6, 4, -56, 0) + bars(24, 16, -56, 7) + bars(24, 4, 56, 2) + bars(6, 16, 56, 5),
+    US: Array.from({ length: 13 }, (_, i) => R(0, i * 20 / 13, 30, 20 / 13 + .05, i % 2 ? '#fff' : '#b22234')).join('') + R(0, 0, 13, 10.8, '#3c3b6e') + Array.from({ length: 12 }, (_, i) => O(2 + i % 4 * 3, 2 + (i / 4 | 0) * 3.4, .7, '#fff')).join(''),
+    JP: R(0, 0, 30, 20, '#fff') + O(15, 10, 6, '#bc002d'), GB: jack, DE: H('#000', '#d00', '#ffce00'), FR: V('#002395', '#fff', '#ed2939'), IT: V('#009246', '#fff', '#ce2b37'),
+    ES: R(0, 0, 30, 20, '#aa151b') + R(0, 5, 30, 10, '#f1bf00') + R(7, 8, 3, 4, '#aa151b'), NL: H('#ae1c28', '#fff', '#21468b'), PL: H('#fff', '#dc143c'),
+    BR: R(0, 0, 30, 20, '#009b3a') + P('M15 2L28 10 15 18 2 10z', '#fedf00') + O(15, 10, 4.2, '#002776') + L('M11 9q4-1 8 2', '#fff', .8),
+    CA: R(0, 0, 30, 20, '#d52b1e') + R(7.5, 0, 15, 20, '#fff') + P('M15 3l1.500 2.800 1.900-1-.7 4 2.300-2 .5 1.300 2-.2-.8 2.300 1 .7-4.200 3.300.4 1.400-3.500-.5V17h-.8v-1.900l-3.500.5.4-1.400L7.300 10.900l1-.7-.8-2.300 2 .2.5-1.300 2.300 2-.7-4 1.900 1z', '#d52b1e'),
+    MX: V('#006847', '#fff', '#ce1126') + O(15, 10, 2.6, '#8c5a2b') + O(15, 10.8, 1.5, '#4b8f3a'), AU: R(0, 0, 30, 20, '#012169') + `<g transform="scale(.5)">${jack}</g>` + star(7.5, 15, 2.6, '#fff') + star(22, 4, 1.4, '#fff') + star(26, 8, 1.4, '#fff') + star(19, 9, 1.4, '#fff') + star(22.5, 16, 1.6, '#fff'),
+    IN: H('#ff9933', '#fff', '#138808') + '<circle cx="15" cy="10" r="2.5" fill="none" stroke="#000080" stroke-width=".7"/>' + O(15, 10, .7, '#000080'), ID: H('#ce1126', '#fff'), VN: R(0, 0, 30, 20, '#da251d') + star(15, 10.5, 6, '#ffff00'),
+    TH: H('#a51931', '#f4f5f8', '#2d2a4a', '#2d2a4a', '#f4f5f8', '#a51931'), PH: H('#0038a8', '#ce1126') + P('M0 0L17 10 0 20z', '#fff') + O(5.6, 10, 2.3, '#fcd116'), TR: R(0, 0, 30, 20, '#e30a17') + O(11, 10, 5, '#fff') + O(12.3, 10, 4, '#e30a17') + star(18, 10, 2.5, '#fff'),
+    ZZ: R(0, 0, 30, 20, '#35507f') + '<g fill="none" stroke="#fff" stroke-width="1.100"><circle cx="15" cy="10" r="7"/><ellipse cx="15" cy="10" rx="3" ry="7"/><path d="M8 10h14M9 6.500h12M9 13.500h12"/></g>',
+  };
+  const zone = { Seoul: 'KR', Tokyo: 'JP', London: 'GB', Berlin: 'DE', Paris: 'FR', Rome: 'IT', Madrid: 'ES', Amsterdam: 'NL', Warsaw: 'PL', Istanbul: 'TR', Sao_Paulo: 'BR', Toronto: 'CA', Vancouver: 'CA', Mexico_City: 'MX', Sydney: 'AU', Melbourne: 'AU', Kolkata: 'IN', Calcutta: 'IN', Jakarta: 'ID', Ho_Chi_Minh: 'VN', Saigon: 'VN', Bangkok: 'TH', Manila: 'PH', New_York: 'US', Chicago: 'US', Denver: 'US', Los_Angeles: 'US' };
+  const has = c => typeof c === 'string' && Object.hasOwn(art, c);
+  return {
+    codes: Object.keys(art), has, svg: c => `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${art[has(c) ? c : 'ZZ']}</svg>`,
+    name(c) { if (c === 'ZZ') return tr('Other', '기타'); try { return new Intl.DisplayNames([tr('en', 'ko')], { type: 'region' }).of(c); } catch { return c; } },
+    /* 고른 적이 없으면 시간대, 그다음 브라우저 언어로 짐작한다. 기기 밖으로 보내지 않는다 */
+    mine() { const c = Store.get('country', null); if (has(c)) return c; try { const z = zone[Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop()]; if (z) return z; const g = new Intl.Locale(navigator.language).region; if (has(g)) return g; } catch { /* 모르면 기타 */ } return 'ZZ'; },
+  };
+})();
 const Rank = {
   MAX: 10, SHOW: 5, pending: null, mine: null,
   list: (() => { const l = Store.get('ranks', null); if (Array.isArray(l)) return l.filter(q => q && typeof q.n === 'string' && Number.isFinite(q.s)).slice(0, 10); return best ? [{ n: '이전 기록', s: best }] : []; })(),
   label: n => n === '이전 기록' ? tr('Past best', n) : n === '이름 없음' ? tr('No name', n) : n,   // 저장된 값은 그대로 두고 보일 때만 바꾼다
   place(score) { return this.list.filter(q => q.s >= score).length + 1; },
-  add(name, score) {
-    const q = { n: [...name.trim()].slice(0, 8).join('') || '이름 없음', s: Math.round(score) };
+  add(name, score, c) {
+    const q = { n: [...name.trim()].slice(0, 8).join('') || '이름 없음', s: Math.round(score), c };
     this.list.splice(this.place(q.s) - 1, 0, q); this.list.length = Math.min(this.list.length, this.MAX); this.mine = q; Store.set('ranks', this.list);
   },
 };
@@ -384,8 +428,8 @@ const FX = { parts: [], rings: [], bolts: [], beams: [], texts: [], shake: 0, st
     for (const [c, R, l] of [['#fff4e2', 150, .5], ['#ffdc7c', 250, .8], ['#62f0d4', 360, 1.1]]) this.ring(x, y, c, R, l, 12);
   },
   /* 방어막이 깨질 때: 육각 조각이 튀고 에너지 고리가 퍼진다 */
-  shatter(x, y) {
-    this.ring(x, y, '#9ffbe8', 110, .25, 0, .5); this.ring(x, y, '#62f0d4', 260, .7, 22); this.ring(x, y, '#fff4e2', 170, .5, 10); this.ring(x, y, '#ff5d73', 340, .95, 8);
+  shatter(x, y, safe) {
+    this.ring(x, y, '#9ffbe8', 110, .25, 0, .5); this.ring(x, y, '#62f0d4', 260, .7, 22); this.ring(x, y, '#fff4e2', 170, .5, 10); this.ring(x, y, safe ? '#1e6bff' : '#ff5d73', 340, .95, 8);
     for (let i = 0; i < 30; i++) { const a = i / 30 * TAU + rand(-.1, .1), v = rand(160, 560), l = rand(.6, 1.15); this.parts.push({ x: x + Math.cos(a) * SHIELD, y: y + Math.sin(a) * SHIELD, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l, L: l, s: rand(6, 15), shard: rand(0, 9), color: i % 3 ? '#62f0d4' : '#c9fff3' }); }
     this.burst(x, y, '#9ffbe8', 26, 420, 6);
   },
@@ -475,6 +519,7 @@ const Sound = {
     },
     dash() { this.hiss(.24, 3200, .28); },
     bolt() { this.hiss(.13, 5200, .2); this.tone(1500, 180, .11, 'sawtooth', .06); },
+    guard() { this.tone(520, 780, .16, 'sine', .07); this.tone(1040, 1040, .2, 'sine', .035, this.ctx.currentTime + .08); },
     nova() { this.tone(70, 240, .4, 'sine', .45); this.hiss(.45, 900, .28, 0, this.master, 'lowpass'); },
     warn() { this.tone(300, 620, .16, 'triangle', .1); this.tone(300, 620, .16, 'triangle', .1, this.ctx.currentTime + .2); },
     stage() { [0, 7, 12, 19].forEach((s, i) => this.tone(220 * 2 ** (s / 12), 220 * 2 ** (s / 12), .7, 'sine', .16, this.ctx.currentTime + i * .1)); },
@@ -687,13 +732,23 @@ const World = {
   },
   hurt(p) {
     if (p.inv > 0) return;
-    p.hp--; S.hits++; p.inv = 1.1; S.combo = 0;
-    Sound.play('hurt'); FX.hit(32, .13); FX.glare('#9ffbe8', .55); FX.shatter(p.x, p.y);
+    const safe = p.guard > 0; p.guard = 0; p.guardT = GUARD; p.inv = 1.1;   // 방어막이 있으면 체력 대신 방어막이 깨진다. 맞으면 충전도 처음부터
+    if (!safe) { p.hp--; S.hits++; S.combo = 0; }
+    Sound.play('hurt'); FX.hit(safe ? 18 : 32, safe ? .06 : .13); FX.glare(safe ? '#36c8ff' : '#ff5d73', safe ? .35 : .55); FX.shatter(p.x, p.y, safe);
+    if (safe) FX.text(p.x, p.y - 50, tr('Shield broke', '방어막이 막았습니다'), '#8fd8ff', 22, 1);
     for (const e of S.enemies) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; if (d < 170 && e.type !== 'boss') { e.kx += dx / d * 420; e.ky += dy / d * 420; } }
     if (p.hp <= 0) UI.gameOver();
   },
+  /* 이어하기: 둘레의 적을 쓸어 내고, 4초 무적과 7초 화력 강화를 준다 */
+  comeback() {
+    const p = S.player; S.spits = []; S.raids = []; S.rifts = []; p.hp = Math.max(3, Math.ceil(p.maxHp * .7)); p.inv = 4; p.guard = 1; p.rage = 7; this.wipe = true;
+    for (const e of S.enemies.slice()) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; if (d < 620) { if (e.type !== 'boss' && d < 330) this.damage(e, e.hp + 1, dx / d * 500, dy / d * 500); else { e.kx += dx / d * 900; e.ky += dy / d * 900; } } }
+    this.wipe = false; Sound.play('nova'); FX.levelUp(p.x, p.y); for (const [c, R, l] of [['#36c8ff', 330, .6], ['#8fd8ff', 480, .9], ['#1e6bff', 620, 1.2]]) FX.ring(p.x, p.y, c, R, l, 18);
+    FX.text(p.x, p.y + 80, tr('Back with double fire!', '화력 강화로 다시 시작!'), '#ffdc7c', 30, 1.8);
+  },
   damage(e, n, kx = 0, ky = 0) {
     if (e.dead) return;
+    if (S.player.rage > 0) n *= 1.6;
     e.hp -= n; e.flash = .09; const m = Math.min(1, 300 / (e.r * e.r)); e.kx += kx * m; e.ky += ky * m;
     if (!this.quiet) FX.text(e.x, e.y - e.r, Math.round(n), '#fff4e2', n > 30 ? 20 : 14);
     if (e.hp > 0) return Sound.play('hit');
@@ -713,7 +768,7 @@ const World = {
     else if (Math.random() < .007) S.gems.push({ x: e.x, y: e.y, r: 14, heal: 1, v: 0, pull: 0, age: 0 });
     if (e.type === 'boss') { FX.sparkle(e.x, e.y, 50, 900); FX.ring(e.x, e.y, '#fff4e2', 620, 1.2, 30); FX.hit(44, .14); FX.text(e.x, e.y - 50, tr(BOSSES[e.kind || 0].name) + tr(' defeated!', ' 격파!'), '#ffdc7c', 40, 2); }
     const drop = kind => S.gems.push({ x: e.x, y: e.y, r: 17, kind, v: 0, pull: 0, age: 0 });
-    if (e.type === 'boss') { S.slain++; Portal.call('happytime'); drop('ult'); drop('core'); }
+    if (e.type === 'boss') { S.slain++; Portal.call('happy'); drop('ult'); drop('core'); }
     else if (S.ultT <= 0) { S.ultT = rand(42, 60); drop('ult'); }
     else if (S.coreT <= 0) { S.coreT = rand(32, 46); drop('core'); }
     if (e.type === 'jelly' && !this.wipe) for (const a of [0, TAU / 3, TAU * 2 / 3]) { const b = this.spawn('muncher', e.x + Math.cos(a) * 14, e.y + Math.sin(a) * 14); if (!b) break; b.r = 11; b.hp = b.max *= .5; b.kx = Math.cos(a) * 260; b.ky = Math.sin(a) * 260; }
@@ -734,7 +789,8 @@ const World = {
 
   player(dt) {
     const p = S.player, [ix, iy] = Input.axis();
-    p.inv -= dt; p.dashT = Math.max(0, p.dashT - dt);
+    p.inv -= dt; p.rage = Math.max(0, p.rage - dt); if (!p.guard && (p.guardT -= dt) <= 0) { p.guard = 1; Sound.play('guard'); FX.ring(p.x, p.y, '#36c8ff', 60, .4, 5); }
+    p.dashT = Math.max(0, p.dashT - dt);
     if (p.dashing > 0) {
       p.dashing -= dt; p.vx = p.dx * 880; p.vy = p.dy * 880;
       FX.parts.length < 500 && FX.parts.push({ x: p.x, y: p.y, vx: 0, vy: 0, l: .3, L: .3, s: 13, color: '#62f0d4' });
@@ -751,7 +807,7 @@ const World = {
     let target = null, bd = 520 ** 2; for (const [e, d] of near) if (d < bd) { bd = d; target = e; }
     p.fireT -= dt;
     if (p.fireT <= 0 && target) {
-      p.fireT = p.rate; const a = Math.atan2(target.y - p.y, target.x - p.x);
+      p.fireT = p.rate * (p.rage > 0 ? .6 : 1); const a = Math.atan2(target.y - p.y, target.x - p.x);
       for (let i = 0; i < p.multi; i++) { const b = a + (i - (p.multi - 1) / 2) * .15; S.shots.push({ x: p.x + Math.cos(b) * 16, y: p.y + Math.sin(b) * 16, vx: Math.cos(b) * 720, vy: Math.sin(b) * 720, r: 10, life: .95, pierce: p.pierce, hit: [] }); }
       const mx = p.x + Math.cos(a) * 24, my = p.y + Math.sin(a) * 24; FX.ring(mx, my, '#8fd8ff', 24, .1, 0, .8); FX.hit(2.5); Sound.play('shoot');   // 총구 불꽃
     }
@@ -1145,9 +1201,10 @@ const Renderer = {
     ctx.globalAlpha = 1;
     if (p.orbit) { ctx.globalAlpha = .18; ctx.strokeStyle = '#36c8ff'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 10]); ctx.beginPath(); ctx.arc(p.x, p.y, 82, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }   // 아군은 파랑
     for (let i = 0; i < p.orbit; i++) { const a = S.t * 2.7 + i * TAU / p.orbit, x = p.x + Math.cos(a) * 82, y = p.y + Math.sin(a) * 82; ctx.lineCap = 'round'; for (const [w, c, o] of [[14, '#1e6bff', .35], [7, '#36c8ff', .9], [2, '#ffffff', 1]]) { ctx.globalAlpha = o; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(p.x, p.y, 82, a - .24, a + .24); ctx.stroke(); } this.glow(x, y, 16, '#36c8ff', .7); ctx.globalAlpha = 1; }
-    if (!menu && S.mode !== 'over' && p.hp > 0) {                    // 방어막: 평소에는 옅고, 깨진 뒤에는 한 바퀴 다시 채워진다
-      const u = S.hits && p.inv > 0 ? clamp(1 - p.inv / 1.1, 0, 1) : 1; ctx.strokeStyle = '#62f0d4'; ctx.globalAlpha = u < 1 ? .85 : .3; ctx.lineWidth = u < 1 ? 3.5 : 2;
-      ctx.beginPath(); ctx.arc(p.x, p.y, SHIELD, -Math.PI / 2, -Math.PI / 2 + TAU * u); ctx.stroke(); ctx.globalAlpha = 1;
+    if (!menu && S.mode !== 'over' && p.hp > 0) {                    // 방어막: 있으면 파란 육각형, 깨진 뒤에는 둥근 선이 한 바퀴 차면 돌아온다
+if (p.guard) { const k = .5 + .12 * Math.sin(now * 3); this.glow(p.x, p.y, SHIELD * 1.7, '#36c8ff', k * .5); ctx.strokeStyle = '#8fd8ff'; ctx.lineWidth = 2.5; ctx.globalAlpha = k + .25; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + now * .5; ctx.lineTo(p.x + Math.cos(a) * (SHIELD + 3), p.y + Math.sin(a) * (SHIELD + 3)); } ctx.closePath(); ctx.stroke(); }
+      else { ctx.strokeStyle = '#36c8ff'; ctx.lineWidth = 2.5; ctx.globalAlpha = .6; ctx.beginPath(); ctx.arc(p.x, p.y, SHIELD, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(1 - p.guardT / GUARD, 0, 1)); ctx.stroke(); }
+      ctx.globalAlpha = 1;
     }
     if (S.mode !== 'over') {
       if (!menu) this.ghost(p, now); ctx.save(); ctx.translate(p.x, p.y + (menu ? Math.sin(now * 2) * 5 - View.h * .2 : 0));
@@ -1262,9 +1319,12 @@ const UI = {
     this.$('result').innerHTML = [[tr('Score', '점수'), fmt(S.score)], [tr('Time', '버틴 시간'), clock(S.t)], [tr('Kills', '처치'), fmt(S.kills)], [tr('Best combo', '최고 연속'), fmt(S.topCombo)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
     const place = Rank.place(S.score), ok = S.score > 0 && place <= Rank.MAX; Rank.mine = null; Rank.pending = ok ? S.score : null;
     Portal.since++; this.offer = Portal.ads && !S.revived && S.t >= 60 && Portal.since > 2; if (this.offer) Portal.since = 0; this.$('revive').hidden = !this.offer;   // 죽을 때마다 권하지 않는다
-    this.$('entry').hidden = !ok; this.$('nick').value = ''; this.put('entryLabel', place === 1 ? tr('New #1! Leave your name', '새로운 1등입니다! 이름을 남기세요') : tr(`You placed #${place}. Leave your name`, `${place}등입니다. 이름을 남기세요`)); this.ranks();
+    this.$('entry').hidden = !ok; this.countries(); this.$('entry').classList.toggle('first', place === 1); this.$('nick').value = ''; this.put('entryLabel', place === 1 ? tr('New #1! Leave your name', '새로운 1등입니다! 이름을 남기세요') : tr(`You placed #${place}. Leave your name`, `${place}등입니다. 이름을 남기세요`)); this.ranks();
     const run = S; setTimeout(() => { if (S !== run) return; this.opened = performance.now(); FX.texts = []; this.show('over'); if (!ok) this.$('restart').focus(); }, 750);
   },
+  /* 나라 고르기: 눈에 보이는 것은 국기, 실제 입력은 그 위에 겹친 투명한 목록 */
+  countries() { const s = this.$('country'), v = Flag.mine(); s.replaceChildren(...Flag.codes.map(c => new Option(Flag.name(c), c))); s.value = v; this.flag(); },
+  flag() { const v = this.$('country').value; this.$('flag').innerHTML = Flag.svg(v) + '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg>'; },
   /* 순위표: 1등은 왕관과 금색, 이번 기록은 청록 테두리 */
   ranks() {
     const rows = Rank.list.map((q, i) => [q, i]).filter(([q, i]) => i < Rank.SHOW || q === Rank.mine);
@@ -1272,7 +1332,7 @@ const UI = {
       const li = document.createElement('li'), [a, b, c] = ['span', 'b', 'b'].map(t => document.createElement(t));
       if (!i) { li.classList.add('top'); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l5 4 4-7 4 7 5-4-2 11H5z"/></svg>'; }
       if (q === Rank.mine) li.classList.add('me');
-      a.append(tr(`#${i + 1}`, `${i + 1}등`)); b.textContent = Rank.label(q.n); c.textContent = fmt(q.s) + tr('', '점'); li.append(a, b, c); return li;
+      a.append(tr(`#${i + 1}`, `${i + 1}등`)); b.textContent = Rank.label(q.n); if (Flag.has(q.c)) { b.insertAdjacentHTML('afterbegin', Flag.svg(q.c)); b.firstChild.setAttribute('role', 'img'); b.firstChild.removeAttribute('aria-hidden'); b.firstChild.setAttribute('aria-label', Flag.name(q.c)); } c.textContent = fmt(q.s) + tr('', '점'); li.append(a, b, c); return li;
     }));
   },
   /* 첫 판에만 나오는 안내: 이동, 별 조각, 대시. 직접 해 보면 바로 다음으로 넘어간다 */
@@ -1294,18 +1354,18 @@ const UI = {
     this.show('ach'); this.$('ach').scrollTop = 0; this.$('achClose').focus({ preventScroll: true });
   },
   won: (l => Array.isArray(l) ? l.filter(v => typeof v === 'string') : [])(Store.get('awards', [])),
-  /* 광고를 끝까지 보면 하던 판을 체력 2로 이어 간다. 한 판에 한 번 */
+  /* 광고를 끝까지 보면 하던 판을 이어 간다(World.comeback). 한 판에 한 번 */
   async revive() {
     if (S.mode !== 'over' || !this.offer || performance.now() - this.opened < 350) return; const ok = await Portal.ad('rewarded'); this.$('revive').hidden = true;
     if (!ok) { this.put('oNote', tr('No ad is available right now.', '지금은 볼 수 있는 광고가 없습니다.')); return this.$('restart').focus(); }
-    const p = S.player; Rank.pending = null; this.offer = false; S.revived = true; S.spits = []; S.raids = []; p.hp = Math.min(2, p.maxHp); p.inv = 3; S.mode = 'play'; Sound.unlock(); FX.levelUp(p.x, p.y); this.show(); document.activeElement?.blur();
+    Rank.pending = null; this.offer = false; S.revived = true; S.mode = 'play'; Sound.unlock(); World.comeback(); this.show(); document.activeElement?.blur();
   },
   async again() {                                                  // 이어하기를 권한 화면에서는 중간 광고를 겹쳐 띄우지 않는다
     if (Portal.busy || performance.now() - this.opened <= 350) return; this.enter(); if (!this.offer) await Portal.ad('midgame'); this.start();
   },
   enter() {                                                        // 이름을 적지 않고 다시 시작해도 기록은 남는다
     if (Rank.pending === null) return; const n = this.$('nick').value.trim();
-    Rank.add(n, Rank.pending); Rank.pending = null; this.$('entry').hidden = true; this.ranks();
+    Rank.add(n, Rank.pending, this.$('country').value); Rank.pending = null; this.$('entry').hidden = true; this.ranks();
   },
   mute() { Sound.toggle(); this.muteIcon(); },
   muteIcon() { this.$('wave').setAttribute('d', Sound.off ? 'M17 9l5 6M22 9l-5 6' : 'M17 9q2.5 3 0 6M20 6q4.500 6 0 12'); this.$('mute').setAttribute('aria-label', Sound.off ? tr('Sound on', '소리 켜기') : tr('Sound off', '소리 끄기')); },
@@ -1325,6 +1385,7 @@ UI.$('achOpen').onclick = () => UI.awardList(); UI.$('achClose').onclick = () =>
 UI.$('shopOpen').onclick = () => UI.shop('menu'); UI.$('shop2').onclick = () => { if (performance.now() - UI.opened >= 350) UI.shop('over'); }; UI.$('shopClose').onclick = () => UI.closeShop(); UI.$('shopPlay').onclick = () => { UI.enter(); UI.back === 'over' ? UI.again() : UI.start(); };
 UI.$('start').onclick = UI.$('restart2').onclick = () => UI.start();
 UI.$('revive').onclick = () => UI.revive(); UI.$('restart').onclick = () => UI.again();   // 사망 직후 연타로 다시 시작되는 것 방지
+UI.$('country').onchange = e => { Store.set('country', e.target.value); UI.flag(); };
 UI.$('entry').onsubmit = e => { e.preventDefault(); if (performance.now() - UI.opened < 350) return; UI.enter(); Sound.play('choose'); UI.$('restart').focus(); };
 UI.$('nick').addEventListener('keydown', e => { if (e.key.length === 1 && (e.repeat || performance.now() - UI.opened < 500)) e.preventDefault(); });   // 죽을 때 누르고 있던 이동 키가 입력되지 않게 한다
 UI.$('resume').onclick = () => UI.resume(); UI.$('pause').onclick = () => UI.pause(); UI.$('mute').onclick = e => { UI.mute(); e.currentTarget.blur(); };
@@ -1350,7 +1411,7 @@ function frame(now) {
 
 /* 새 버전이 올라와 페이지가 다시 열려도 하던 판을 이어 준다 */
 function boot(d = {}) {
-  UI.words(); const g = Portal.sdk?.game; if (g) try { const m = v => Sound.hush('site', !!v?.muteAudio); m(g.settings); g.addSettingsChangeListener(m); } catch { /* 무시 */ }
+  UI.words(); Portal.call('mute', v => Sound.hush('site', v));
   document.fonts?.load('40px "Black Han Sans"', [...document.querySelectorAll('h1,h2')].map(h => h.textContent).join('')).catch(() => {});   // 제목 글자를 미리 받아 둔다
   if (d.run?.player) { const n = newState(); S = { ...n, ...d.run, player: { ...n.player, ...d.run.player } }; S.mode === 'level' && S.offer.length ? UI.cards() : (S.mode = 'play', UI.pause()); }
   else { UI.menu(); const q = { hp: 1, speed: 1 }; for (const [t, x, y] of [['muncher', .18, -.25], ['jelly', .33, .08], ['dart', .12, .3], ['hulk', .36, -.34], ['spitter', -.2, -.33]]) World.spawn(t, x * View.w, y * View.h, q); }
@@ -1361,7 +1422,7 @@ hot?.snapshot?.(() => ['play', 'pause', 'level'].includes(S.mode) ? { run: S } :
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 
 /* 개발용: 주소 끝에 #debug를 붙이면 콘솔에서 내부 상태를 볼 수 있다 */
-if (location.hash === '#debug') window.game = { get S() { return S; }, World, FX, UI, View, Input, Sound, difficulty };
+if (location.hash === '#debug') window.game = { Flag, get S() { return S; }, World, FX, UI, View, Input, Sound, difficulty };
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{});}
