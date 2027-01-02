@@ -149,8 +149,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #pick{position:relative;display:grid;flex:none;border-radius:12px;background:#ffffff1a}#pick:hover{background:#ffffff2e}#pick:focus-within{outline:3px solid var(--aqua);outline-offset:2px}
 #flag{display:flex;align-items:center;gap:7px;padding:0 10px}#flag .flag{width:36px;height:24px}#flag svg:last-child{width:11px;height:8px;fill:none;stroke:var(--soft);stroke-width:2}
 #country{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:16px "Malgun Gothic",sans-serif;color:#111;background:#fff}
-.flag{stroke:none;stroke-linecap:butt;stroke-linejoin:miter;border-radius:3px;box-shadow:0 0 0 1px #0004}#ranks .flag{width:24px;height:16px;margin-right:8px;vertical-align:-2px}
-#entry[hidden]+#ranks{margin-top:0}
+.flag{stroke:none;stroke-linecap:butt;stroke-linejoin:miter;border-radius:3px;box-shadow:0 0 0 1px #0004}:is(#ranks,#rankRows) .flag{width:24px;height:16px;margin-right:8px;vertical-align:-2px}
+#entry[hidden]+:is(#ranks,#rankRows){margin-top:0}
 #entry label{display:block;margin-bottom:10px;color:var(--butter);font-weight:700;font-size:18px}
 #entry div{display:flex;gap:8px}
 #nick{flex:1;min-width:0;padding:8px 10px;border:2px solid #ffffff3d;border-radius:12px;background:#040812;color:var(--ink);font:700 22px/1.3 "IBM Plex Sans KR","Malgun Gothic",sans-serif;text-align:center;letter-spacing:.08em;user-select:text;-webkit-user-select:text}
@@ -158,12 +158,12 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #nick:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
 #nick::placeholder{color:#ffffff40}
 #entry .go{padding:10px 18px;border-radius:12px}
-#ranks{list-style:none;margin:0 auto 18px;padding:0;width:min(360px,100%);font-variant-numeric:tabular-nums}
-#ranks li{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 14px;border-radius:12px;text-align:left}
-#ranks li span{color:var(--soft);font-weight:600}#ranks li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#ranks .top{margin-bottom:4px;padding:9px 14px;background:var(--butter);color:#2b1526;font-size:20px}
-#ranks .top span{color:#2b1526;display:flex;align-items:center;gap:4px}#ranks .top span svg{width:20px;height:20px;fill:currentColor;stroke:none}
-#ranks .me:not(.top){background:#62f0d42b;box-shadow:inset 0 0 0 2px var(--aqua)}#ranks .me.top{box-shadow:0 0 0 3px var(--aqua)}
+:is(#ranks,#rankRows){list-style:none;margin:0 auto 18px;padding:0;width:min(360px,100%);font-variant-numeric:tabular-nums}
+:is(#ranks,#rankRows) li{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 14px;border-radius:12px;text-align:left}
+:is(#ranks,#rankRows) li span{color:var(--soft);font-weight:600}:is(#ranks,#rankRows) li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#ranks,#rankRows) .top{margin-bottom:4px;padding:9px 14px;background:var(--butter);color:#2b1526;font-size:20px}
+:is(#ranks,#rankRows) .top span{color:#2b1526;display:flex;align-items:center;gap:4px}:is(#ranks,#rankRows) .top span svg{width:20px;height:20px;fill:currentColor;stroke:none}
+:is(#ranks,#rankRows) .me:not(.top){background:#62f0d42b;box-shadow:inset 0 0 0 2px var(--aqua)}:is(#ranks,#rankRows) .me.top{box-shadow:0 0 0 3px var(--aqua)}
 @media(max-width:620px){
  #cards{grid-template-columns:1fr;gap:10px}
  #cards button{grid-template-columns:78px minmax(0,1fr);justify-items:start;text-align:left;gap:0 14px;padding:12px 16px}
@@ -296,7 +296,7 @@ button.full[hidden]{display:none!important}#full1{position:absolute;top:max(12px
 @media(max-height:700px){#menu #how{display:none}}@media(max-height:600px){#menu p{display:none}#menu h1{font-size:44px}#menu .row::after{display:none}#menu #start{min-height:50px}#menu .row .alt{min-height:46px}}@media(max-width:620px){#menu{padding:calc(56px + env(safe-area-inset-top)) 12px calc(46px + env(safe-area-inset-bottom))}#menu h1{font-size:44px}#ring button{width:44px;height:44px;margin:0;top:auto;bottom:0}#craft i{gap:5px;display:grid}#craft u{grid-template-columns:3em repeat(5,30px)}#menu .row #start{min-height:50px;font-size:18px}}
 @media(max-height:480px){#menu{padding:8px 12px calc(36px + env(safe-area-inset-bottom))}#menu h1{font-size:30px}#ring{min-height:120px}#ring button{width:44px;height:44px;margin-top:-22px}#craft span{display:none}#craft b{font-size:17px}#craft i{gap:14px;margin-top:2px}#craft u{grid-template-columns:auto repeat(5,14px)}#menu .row{margin-top:6px}#menu .row::after{display:none}#menu #start{min-width:150px}}
 @media(max-width:620px) and (min-height:481px){#introOpen{top:max(12px,env(safe-area-inset-top))!important;left:auto!important;right:calc(50% - 30px)!important}}
-</style>
+#rankView{place-items:safe center}body:has(#rankView:not([hidden])) #foot{display:none}#rankRows{margin-top:18px}html:lang(ko) #rvTitle{font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif;font-weight:700}#rankNote{margin:0 0 16px;font-size:14px;color:var(--soft)}@media(max-height:480px){#rankView .box{width:min(760px,100%)}#rankView h2{margin:0;font-size:24px}#rankRows{display:grid;grid-template:repeat(5,auto)/1fr 1fr;grid-auto-flow:column;gap:2px 20px;width:100%;margin:8px auto}#rankRows li{padding:4px 12px}#rankRows .top{margin:0;padding:6px 12px;font-size:18px}#rankNote{margin:0 0 8px}}</style>
 </head>
 <body>
 <canvas id="game" data-a="Galaxy Guard game|Galaxy Guard 게임 화면"></canvas><canvas id="lumen" aria-hidden="true" hidden></canvas>
@@ -330,13 +330,13 @@ button.full[hidden]{display:none!important}#full1{position:absolute;top:max(12px
   <button id="lang" data-t="한국어|English"></button>
   <button class="full" id="full1" data-a="Full screen|전체화면" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <button id="introOpen" data-t="Intro|인트로" hidden></button>
-  <button id="newsOpen"><b>v4.4.2</b><span data-t="What's new|패치노트"></span></button>
+  <button id="newsOpen"><b>v4.4.3</b><span data-t="What's new|패치노트"></span></button>
   <div>
     <h1 data-t="Galaxy Guard|Galaxy Guard"></h1>
     <p data-t="Monsters are eating the stars, and yours is the last light. Just move and dodge. Your ship fires by itself.|마지막 등불 하나가 남았습니다. 별을 먹는 괴물 떼를 피해 움직이세요. 공격은 등불이 알아서 합니다."></p>
     <div id="ring" role="group" data-a="Choose your ship|기체 선택"><button id="prev" data-a="Previous ship|이전 기체"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button id="next" data-a="Next ship|다음 기체"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div>
     <div id="craft" aria-live="polite"><b></b><span></span><i></i></div>
-    <div class="row"><button class="go" id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 5 5.500 7.500 5.500 11a5.500 5.500 0 0 1-11 0C6.500 10.500 8 8 12 3zM12 13v4"/></svg><span data-t="Play|등불 켜기"></span></button><button class="alt" id="hangarOpen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 9 6 6-6-1-3 5-3-5-6 1 6-6z"/></svg><span data-t="Ships|기체"></span></button><button class="alt" id="shopOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 9-8 9-8-9zM12 8v8M9 11l3-3 3 3"/></svg><span data-t="Upgrades|강화"></span></button><button class="alt" id="bookOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg><span data-t="Guide|도감"></span></button><button class="alt" id="achOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 4 1 5 3 5M17 6h3c0 4-1 5-3 5M12 15v4M8 20h8"/></svg><span class="tx"></span></button><span class="best" id="menuBest"></span></div>
+    <div class="row"><button class="go" id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 5 5.500 7.500 5.500 11a5.500 5.500 0 0 1-11 0C6.500 10.500 8 8 12 3zM12 13v4"/></svg><span data-t="Play|등불 켜기"></span></button><button class="alt" id="hangarOpen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 9 6 6-6-1-3 5-3-5-6 1 6-6z"/></svg><span data-t="Ships|기체"></span></button><button class="alt" id="shopOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 9-8 9-8-9zM12 8v8M9 11l3-3 3 3"/></svg><span data-t="Upgrades|강화"></span></button><button class="alt" id="bookOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg><span data-t="Guide|도감"></span></button><button class="alt" id="achOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 4 1 5 3 5M17 6h3c0 4-1 5-3 5M12 15v4M8 20h8"/></svg><span class="tx"></span></button><button class="alt" id="rankOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-7h5v7M9 20V5h6v15M15 20v-10h5v10M3 20h18"/></svg><span data-t="Rankings|순위 보기"></span></button><span class="best" id="menuBest"></span></div>
     <ul id="how">
       <li class="hgrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.600 5.800 6.200.600-4.700 4.100 1.400 6.100L12 16.400l-5.500 3.200 1.400-6.100L3.200 9.400l6.200-.600z"/></svg><b data-t="GROWTH|성장"></b><span data-t="Level up, augment|레벨업·증강"></span></li>
       <li class="hup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 9-8 9-8-9zM12 8v8M9 11l3-3 3 3"/></svg><b data-t="UPGRADE|강화"></b><span data-t="Yours forever|영구 업그레이드"></span></li>
@@ -348,6 +348,10 @@ button.full[hidden]{display:none!important}#full1{position:absolute;top:max(12px
 
 <section id="news" class="screen" role="dialog" aria-modal="true" aria-labelledby="nwTitle" hidden>
   <div class="box"><h2 id="nwTitle" data-t="What's new|패치노트"></h2><div id="notes"></div><div class="row"><button class="go" id="newsClose" data-t="Back|돌아가기"></button></div></div>
+</section>
+
+<section id="rankView" class="screen" role="dialog" aria-modal="true" aria-labelledby="rvTitle" hidden>
+  <div class="box"><h2 id="rvTitle" data-t="Rankings|순위표"></h2><ol id="rankRows" aria-labelledby="rvTitle"></ol><p id="rankNote"></p><div class="row"><button class="go" id="rankClose" data-t="Back|돌아가기"></button></div></div>
 </section>
 
 <section id="ach" class="screen lab" role="dialog" aria-modal="true" aria-labelledby="achTitle" hidden>
@@ -821,6 +825,7 @@ const RADIO = [
 ];
 /* 패치노트: 새 버전은 맨 위에 더한다. 첫 화면의 버전 배지(newsOpen)도 함께 바꾼다 */
 const NOTES = [
+  ['v4.4.3', [['See the rankings from the main menu', '첫 화면에서 순위표 바로 보기']]],
   ['v4.4.2', [['Clearer reinforcement voice, no dark box', '지원군 음성은 또렷하게, 어두운 상자는 제거'], ['Gravity waves return after switching apps', '게임으로 돌아와도 중력파 유지'], ['Final weapon opens only when every weapon is MAX', '무기가 모두 MAX일 때만 최종 무기가 열림'], ['Spacetime Resonance comes after everything is MAX', '시공간 공명은 모든 강화가 끝난 뒤에만 나타남']]],
   ['v4.4.1', [['Much lighter on phones: no more sudden closing', '폰에서 갑자기 꺼지지 않게 메모리를 크게 줄임']]],
   ['v4.4', [['Final weapons now bend space itself', '최종 무기가 공간을 휘며 지나감'], ['New prism augment that powers up your final weapon', '최종 무기를 키우는 프리즘 증강'], ['Galaxies 3 to 5 rebalanced: enemies melt, bosses fight back', '은하 3~5 난이도 조정: 적은 시원하게, 보스는 강하게']]],
@@ -3177,7 +3182,7 @@ const k = Math.max(0, p.shine) / .5, R = (SHIELD + 4 + (p.tier > 1 ? 7 : 0)) * p
    ============================================================ */
 const UI = {
   $: id => document.getElementById(id), seen: {}, opened: 0,
-  show(id) { for (const s of ['menu', 'levelup', 'paused', 'over', 'ach', 'book', 'hangar', 'shop', 'news']) this.$(s).hidden = s !== id; this.$('hud').hidden = S.mode === 'menu' || id === 'shop'; this.$('credit').hidden = !['menu', 'paused', 'over'].includes(id); this.$('foot').classList.toggle('play', S.mode === 'play' || S.mode === 'level'); Portal.play(S.mode === 'play' || this.slim()); },
+  show(id) { for (const s of ['menu', 'levelup', 'paused', 'over', 'ach', 'book', 'hangar', 'shop', 'news', 'rankView']) this.$(s).hidden = s !== id; this.$('hud').hidden = S.mode === 'menu' || id === 'shop'; this.$('credit').hidden = !['menu', 'paused', 'over'].includes(id); this.$('foot').classList.toggle('play', S.mode === 'play' || S.mode === 'level'); Portal.play(S.mode === 'play' || this.slim()); },
   /* 고정 문구를 지금 언어로 채운다 */
   words() {
     const i = +Lang.ko; document.documentElement.lang = i ? 'ko' : 'en'; document.title = tr('Galaxy Guard', 'Galaxy Guard'); this.seen = {};
@@ -3374,15 +3379,16 @@ const UI = {
   countries() { const s = this.$('country'), v = Flag.mine(); s.replaceChildren(...Flag.codes.map(c => new Option(Flag.name(c), c))); s.value = v; this.flag(); },
   flag() { const v = this.$('country').value; this.$('flag').innerHTML = Flag.svg(v) + '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg>'; },
   /* 순위표: 1등은 왕관과 금색, 이번 기록은 청록 테두리 */
-  ranks() {
-    const rows = Rank.list.map((q, i) => [q, i]).filter(([q, i]) => i < Rank.SHOW || q === Rank.mine);
-    this.$('ranks').replaceChildren(...rows.map(([q, i]) => {
+  ranks(to = 'ranks', show = Rank.SHOW) {
+    const rows = Rank.list.map((q, i) => [q, i]).filter(([q, i]) => i < show || q === Rank.mine);
+    this.$(to).replaceChildren(...rows.map(([q, i]) => {
       const li = document.createElement('li'), [a, b, c] = ['span', 'b', 'b'].map(t => document.createElement(t));
       if (!i) { li.classList.add('top'); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l5 4 4-7 4 7 5-4-2 11H5z"/></svg>'; }
       if (q === Rank.mine) li.classList.add('me');
       a.append(tr(`#${i + 1}`, `${i + 1}등`)); b.textContent = Rank.label(q.n); if (Flag.has(q.c)) { b.insertAdjacentHTML('afterbegin', Flag.svg(q.c)); b.firstChild.setAttribute('role', 'img'); b.firstChild.removeAttribute('aria-hidden'); b.firstChild.setAttribute('aria-label', Flag.name(q.c)); } c.textContent = fmt(q.s) + tr('', '점'); li.append(a, b, c); return li;
     }));
   },
+  rankings() { this.ranks('rankRows', Rank.MAX); this.put('rankNote', Rank.list.length ? tr('Saved on this device', '이 기기에 저장된 기록입니다') : tr('No scores yet. Play a round!', '아직 기록이 없습니다. 한 판 해 보세요!')); this.show('rankView'); this.$('rankView').scrollTop = 0; this.$('rankClose').focus({ preventScroll: true }); },
   /* 첫 판에만 나오는 안내: 이동, 별 조각, 대시. 직접 해 보면 바로 다음으로 넘어간다 */
   tips() {
     const on = S.mode === 'play' && S.tip < 3; if (this.$('tip').hidden === on) this.$('tip').hidden = !on; if (!on) return;
@@ -3467,7 +3473,7 @@ const UI = {
     if (!best) { box.scrollBy({ top: y * 160 }); return true; } if (y && Math.abs(best.getBoundingClientRect().top - R.top) > innerHeight * .8) { box.scrollBy({ top: y * 160 }); return true; }
     best.focus(); return true;
   },
-  back1() { for (const [id, b] of [['ach', 'achClose'], ['news', 'newsClose'], ['book', 'bookClose'], ['hangar', 'hangarClose'], ['shop', 'shopClose']]) if (!this.$(id).hidden) { this.$(b).click(); return true; } return false; },
+  back1() { for (const [id, b] of [['ach', 'achClose'], ['news', 'newsClose'], ['rankView', 'rankClose'], ['book', 'bookClose'], ['hangar', 'hangarClose'], ['shop', 'shopClose']]) if (!this.$(id).hidden) { this.$(b).click(); return true; } return false; },
   /* 미니맵: 1초에 10번만 새로 그린다 */
   map(now = performance.now()) {
     if (now - (this.mapT || 0) < 100) return; if (this.mapW !== innerWidth + innerHeight) { this.mapW = innerWidth + innerHeight; this.seen.trek = ''; } this.mapT = now; const c = this.$('map'), g = this.mapG ||= c.getContext('2d'), n = c.clientWidth, d = View.dpr, p = S.player; if (!n) return; if (c.width !== Math.round(n * d)) c.width = c.height = Math.round(n * d);
@@ -3506,6 +3512,7 @@ const UI = {
 UI.$('lang').onclick = () => { Lang.ko = !Lang.ko; Store.set('lang', Lang.ko ? 'ko' : 'en'); UI.words(); UI.menu(); };
 UI.$('bookOpen').onclick = () => UI.book('menu'); UI.$('book2').onclick = () => UI.shop('paused'); UI.$('bookClose').onclick = () => UI.closeBook();
 UI.$('newsOpen').onclick = () => UI.news(); UI.$('newsClose').onclick = () => { UI.show('menu'); UI.$('newsOpen').focus(); };
+UI.$('rankOpen').onclick = () => UI.rankings(); UI.$('rankClose').onclick = () => { UI.show('menu'); UI.$('rankOpen').focus(); };
 UI.$('achOpen').onclick = () => UI.awardList(); UI.$('achClose').onclick = () => { if (UI.back === 'over') return UI.closeShop(); UI.menu(); UI.$('achOpen').focus(); };
 UI.$('hangarOpen').onclick = () => { UI.fromLab = false; UI.hangar(); }; UI.$('hangarClose').onclick = () => { if (UI.fromLab) { UI.fromLab = false; return UI.shop(UI.back); } UI.show('menu'); UI.$('start').focus(); }; UI.$('prev').onclick = () => UI.board(hull - 1); UI.$('next').onclick = () => UI.board(hull + 1); { let x0 = null; const g = UI.$('ring'); g.onpointerdown = e => { x0 = e.target === g ? e.clientX : null; }; g.onpointercancel = () => { x0 = null; }; g.onpointerup = e => { if (x0 === null) return; const d = e.clientX - x0, r = g.getBoundingClientRect(), u = (e.clientX - r.left) / r.width; x0 = null; if (Math.abs(d) > 28) UI.board(hull - Math.sign(d)); else if (u < .36 || u > .64) UI.board(hull + (u < .5 ? -1 : 1)); }; } UI.$('hangarPlay').onclick = () => UI.$('start').onclick(); UI.$('shopOpen').onclick = () => UI.shop('menu'); UI.$('shop2').onclick = () => { if (performance.now() - UI.opened >= 350) UI.shop('over'); }; UI.$('shopClose').onclick = () => UI.closeShop(); UI.$('shopPlay').onclick = () => { UI.enter(); UI.back === 'over' ? UI.again() : UI.start(); };
 UI.$('start').onclick = () => { if (matchMedia('(pointer:coarse)').matches && !Portal.site && document.fullscreenEnabled && !document.fullscreenElement && !UI.widened) { UI.widened = true; UI.wide().catch(() => {}); } if (INTRO[Lang.ko ? 'ko' : 'en'] && !UI.seenFilm()) UI.film(() => UI.start()); else UI.start(); }; UI.$('restart2').onclick = () => UI.start(); UI.$('introOpen').onclick = () => UI.film(() => UI.$('introOpen').focus());
