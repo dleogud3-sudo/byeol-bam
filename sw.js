@@ -1,5 +1,5 @@
 const PREFIX = 'sen-';
-const CACHE = PREFIX + 'v4.0.1-gg';
+const CACHE = PREFIX + 'v4.3-gg';
 const ASSETS = ['./', './index.html', './sw.js'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();
