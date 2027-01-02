@@ -330,7 +330,7 @@ button.full[hidden]{display:none!important}#full1{position:absolute;top:max(12px
   <button id="lang" data-t="한국어|English"></button>
   <button class="full" id="full1" data-a="Full screen|전체화면" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <button id="introOpen" data-t="Intro|인트로" hidden></button>
-  <button id="newsOpen"><b>v4.4.3</b><span data-t="What's new|패치노트"></span></button>
+  <button id="newsOpen"><b>v4.4.4</b><span data-t="What's new|패치노트"></span></button>
   <div>
     <h1 data-t="Galaxy Guard|Galaxy Guard"></h1>
     <p data-t="Monsters are eating the stars, and yours is the last light. Just move and dodge. Your ship fires by itself.|마지막 등불 하나가 남았습니다. 별을 먹는 괴물 떼를 피해 움직이세요. 공격은 등불이 알아서 합니다."></p>
@@ -572,6 +572,8 @@ const HULLS = [
   { name: ['Twin-Boom Railgun', '트윈 붐 레일건'], color: '#5a9cff', stats: [5, 2, 3], text: ['Twin Rail Slugs. Damage +20%, fires faster when hurt. Health -1', '쌍열 레일. 공격력 +20%, 다칠수록 연사 증가. 체력 -1'], fire: [[-26.7, -8, 2.6, 16], [-27.3, 6.7, 2.6, 16]], apply: p => { p.damage *= 1.2; p.speed *= .95; p.hp = p.maxHp = p.maxHp - 1; } },
   { name: ['Phoenix Interceptor', '피닉스 인터셉터'], color: '#ffa04a', stats: [3, 4, 4], text: ['Ember Feathers. Revives once per run', '분열하는 불꽃 깃털. 한 판에 한 번 부활'], fire: [[-23.6, -4.3, 2.3, 16], [-23.6, 4.3, 2.3, 16]], apply: p => { p.phoenix = 1; } },
 ];
+const GRAV = .42;                                                    // 방어막, 중력 고리, 셰이더 휘어짐이 함께 쓰는 보이는 크기. 맞는 범위는 바꾸지 않는다
+const gravR = w => w.r * GRAV, stormy = a => a?.g === 2 && FORGE.key(a.attr, a.sub) === 'BG';   // 중력 링의 보이는 반지름(그림과 셰이더 공용), 프리즘 중력 폭풍인가
 const HALO = 235;                                                    // 달무리 블랙홀의 반지름
 const GUARD = 12;                                                    // 방어막이 다시 차는 데 걸리는 초
 const BOSS_EVERY = 90, MAX_ENEMIES = 260, STAGE = 60;
@@ -825,6 +827,7 @@ const RADIO = [
 ];
 /* 패치노트: 새 버전은 맨 위에 더한다. 첫 화면의 버전 배지(newsOpen)도 함께 바꾼다 */
 const NOTES = [
+  ['v4.4.4', [['Smaller black hole shield, clearer view', '블랙홀 방어막을 작게 줄여 화면이 잘 보임']]],
   ['v4.4.3', [['See the rankings from the main menu', '첫 화면에서 순위표 바로 보기']]],
   ['v4.4.2', [['Clearer reinforcement voice, no dark box', '지원군 음성은 또렷하게, 어두운 상자는 제거'], ['Gravity waves return after switching apps', '게임으로 돌아와도 중력파 유지'], ['Final weapon opens only when every weapon is MAX', '무기가 모두 MAX일 때만 최종 무기가 열림'], ['Spacetime Resonance comes after everything is MAX', '시공간 공명은 모든 강화가 끝난 뒤에만 나타남']]],
   ['v4.4.1', [['Much lighter on phones: no more sudden closing', '폰에서 갑자기 꺼지지 않게 메모리를 크게 줄임']]],
@@ -1483,7 +1486,7 @@ const World = {
     const p = S.player, FA = FX.arts; for (const q of FA) q.l -= dt; if (FA.length) FX.arts = FA.filter(q => q.l > 0);
     for (const w of S.wells) {
       w.t -= dt; const u = 1 - w.t / w.L; if (w.kind === 'wave') { w.r = w.R * (1 - (1 - u) ** 2); for (const e of S.enemies) { const d = Math.hypot(e.x - w.x, e.y - w.y); if (!e.dead && !w.hit.includes(e.id) && d < w.r + e.r) { w.hit.push(e.id); this.damage(e, w.dmg, (e.x - w.x) / (d || 1) * 260, (e.y - w.y) / (d || 1) * 260); if (w.hit.length < 5) this.trick(w.arm, e, w.dmg); } } continue; }
-      if (w.t <= 0) { this.hitAt(w.x, w.y, w.r, w.dmg, 200); this.show(w.kind === 'trap' ? 7 : 1, w.x, w.y, w.r * .9, w.r * 2.5, .55); FX.bloom('shock', w.x, w.y, '#3fe6d8', w.r, .4, .7); Sound.clip('forgeB', 1, 160); continue; }
+      if (w.t <= 0) { this.hitAt(w.x, w.y, w.r, w.dmg, 200); const R = stormy(w.arm) ? gravR(w) : w.r; this.show(w.kind === 'trap' ? 7 : 1, w.x, w.y, R * .9, R * 2.5, .55); FX.bloom('shock', w.x, w.y, '#3fe6d8', R, .4, .7); Sound.clip('forgeB', 1, 160); continue; }
       if ((w.n -= dt) <= 0) { w.n = .2; this.tug(w.x, w.y, w.r * 1.35, w.kind === 'trap' ? 120 : 90); this.hitAt(w.x, w.y, w.r * .8, w.dmg * .1); }
     }
     if (S.wells.length) S.wells = S.wells.filter(w => w.t > 0); if (!S.arms.length) return;
@@ -2090,9 +2093,9 @@ const World = {
     if (on('tempest') && (p.skyT -= dt) <= 0) { const rage = on('apoc') ? Math.min(6, Math.floor((S.kills - p.mythK) / 40)) : 0; p.skyT = this.meteors(on('apoc') ? 4 + rage : 3, p.damage * (on('apoc') ? 2.6 + rage * .15 : 2)) ? (on('apoc') ? 1.5 : 2.3) : .3; }
     if (on('horizon')) {
       const G = HALO * 1.9, K = HALO * .78; for (const e of S.enemies) { if (e.dead || e.type === 'boss') continue; const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > G) continue; const u = 1 - Math.abs(d - K) / (G - K), v = (d > K ? -1 : .7) * 125 * dt * (.35 + .65 * Math.max(0, u)) * Math.min(1, 500 / (e.r * e.r)), w = 70 * dt * Math.max(0, u); e.x += dx / d * v - dy / d * w; e.y += dy / d * v + dx / d * w; }   // 둘레의 적을 고리 위로 끌어들인다. 비행기에 닿게 하지는 않는다
-      if (FX.parts.length < FX.cap * .8 && Math.random() < dt * 46) { const a = rand(0, TAU), R0 = HALO * rand(1.25, 1.75); FX.parts.push({ x: p.x + Math.cos(a) * R0, y: p.y + Math.sin(a) * R0, vx: p.vx * .8 - Math.cos(a) * 210 - Math.sin(a) * 190, vy: p.vy * .8 - Math.sin(a) * 210 + Math.cos(a) * 190, l: .75, L: .75, s: rand(4, 8), color: Math.random() < .5 ? '#ffb46a' : '#62c8ff' }); }
+      if (FX.parts.length < FX.cap * .8 && Math.random() < dt * 46) { const a = rand(0, TAU), R0 = HALO * GRAV * rand(1.25, 1.75); FX.parts.push({ x: p.x + Math.cos(a) * R0, y: p.y + Math.sin(a) * R0, vx: p.vx * .8 - (Math.cos(a) * 210 + Math.sin(a) * 190) * GRAV, vy: p.vy * .8 - (Math.sin(a) * 210 - Math.cos(a) * 190) * GRAV, l: .75, L: .75, s: rand(4, 8), color: Math.random() < .5 ? '#ffb46a' : '#62c8ff' }); }
       const R = HALO * .92; for (const q of S.spits) if ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 < R * R && Math.random() < dt * 3.2) { q.life = 0; FX.bloom('flare', q.x, q.y, '#b38bff', 20, .2, .8); }
-      if ((p.burstT -= dt) <= 0) { const big = on('singular'), R2 = big ? Math.hypot(View.w, View.h) / 2 : 330; p.burstT = big ? 5 : 6.5; for (const q of S.spits) if (Math.hypot(q.x - p.x, q.y - p.y) < R2) q.life = 0; for (const e of S.enemies.slice()) { const d = Math.hypot(e.x - p.x, e.y - p.y) || 1; if (!e.dead && d < Math.min(R2, 460) + e.r) this.damage(e, p.damage * (big ? 3 : 2.2), (e.x - p.x) / d * 380, (e.y - p.y) / d * 380); } FX.bloom('shock', p.x, p.y, '#b38bff', Math.min(R2, 620), .7, .9); FX.bloom('shock', p.x, p.y, '#62f0d4', Math.min(R2, 620) * .8, .6, .7, .08); Sound.play('nova'); FX.hit(10); if (big) this.volley(p.damage * 2.6); }
+      if ((p.burstT -= dt) <= 0) { const big = on('singular'), R2 = big ? Math.hypot(View.w, View.h) / 2 : 330; p.burstT = big ? 5 : 6.5; for (const q of S.spits) if (Math.hypot(q.x - p.x, q.y - p.y) < R2) q.life = 0; for (const e of S.enemies.slice()) { const d = Math.hypot(e.x - p.x, e.y - p.y) || 1; if (!e.dead && d < Math.min(R2, 460) + e.r) this.damage(e, p.damage * (big ? 3 : 2.2), (e.x - p.x) / d * 380, (e.y - p.y) / d * 380); } FX.bloom('shock', p.x, p.y, '#b38bff', Math.min(R2, 620) * GRAV, .7, .9); FX.bloom('shock', p.x, p.y, '#62f0d4', Math.min(R2, 620) * .8 * GRAV, .6, .7, .08); Sound.play('nova'); FX.hit(10); if (big) this.volley(p.damage * 2.6); }
     }
     if (on('infinite') && (p.volleyT -= dt) <= 0) p.volleyT = this.volley(p.damage * (on('celestial') || on('singular') ? 2.4 : 1.9)) ? 2.8 : .3;
     if (on('celestial') && S.kills - p.mythK >= 25) { p.mythK = S.kills; this.meteors(9, p.damage * 2.8, '#ffdc7c'); }
@@ -2625,7 +2628,7 @@ const Renderer = {
   rends() {
     for (const w of S.rends) {
       const u = clamp(1 - w.t / w.L, 0, 1), o = clamp(Math.min(u * 12, (1 - u) * 3.2), 0, 1), cut = (i, x, y, W, H, a, b, d, e) => ctx.drawImage(SHEET.rend, i % 4 * 384 + x, (i >> 2) * 576 + y, W, H, a, b, d, e); ctx.save(); ctx.translate(w.x, w.y);
-      if (w.kind === 'ring') { const W = w.r * 384 / 105, I = w.r * 1.9; ctx.globalAlpha = .95 * o; cut(5, 0, 96, 384, 384, -W / 2, -W / 2, W, W); if (!calm) ctx.rotate(u * 1.6); ctx.globalAlpha = .7 * o * (1 - u * .6); cut(6, 0, 96, 384, 384, -I / 2, -I / 2, I, I); }
+      if (w.kind === 'ring') { const W = gravR(w) * 384 / 105, I = gravR(w) * 1.9; ctx.globalAlpha = .95 * o; cut(5, 0, 96, 384, 384, -W / 2, -W / 2, W, W); if (!calm) ctx.rotate(u * 1.6); ctx.globalAlpha = .7 * o * (1 - u * .6); cut(6, 0, 96, 384, 384, -I / 2, -I / 2, I, I); }
       else if (w.kind === 'wave') { ctx.rotate(w.a); ctx.globalAlpha = .5 * o; cut(2, 20, 238, 344, 100, 10, -w.w * .6, Math.max(20, w.r - w.w * 2), w.w * 1.2); const W = w.w * (3.2 + 4.2 * u), i = u < .16 ? 0 : 1; ctx.globalAlpha = o; cut(i, 0, 0, 384, 576, w.r - W * .9, -W * .76, W, W * 1.5); }
       else { const pr = w.kind === 'prism', open = clamp(Math.min(u * 9, (1 - u) * 3.5), 0, 1) * (calm ? 1 : .94 + .06 * Math.sin(u * 70)), H = w.w * 7.4 * (.25 + .75 * open), n = Math.max(2, Math.round(w.len / 330)), d = w.len / n, x0 = pr ? 132 : 134, X = pr ? 46 : 22; ctx.rotate(w.a); ctx.globalAlpha = o; for (let i = 0; i < n; i++) { ctx.save(); ctx.translate(X + i * d + (i % 2 ? d : 0), 0); if (i % 2) ctx.scale(-1, 1); cut(pr ? 7 : 3, x0, 128, 218, 320, 0, -H / 2, d + 1, H); ctx.restore(); } if (pr) cut(7, 2, 234, 104, 108, 8, -w.w * .9, w.w * 1.75, w.w * 1.8); else this.glow(24, 0, w.w * 1.5, '#ffe9b0', .7 * o); }
       ctx.restore(); ctx.globalAlpha = 1;
@@ -2633,10 +2636,10 @@ const Renderer = {
   },
   wells(now) {
     if (S.rends.length) this.rends();
-    for (const w of S.wells) { const u = 1 - w.t / w.L, o = clamp(Math.min(w.t * 6, (w.L - w.t) * 8), 0, 1), t = calm ? 0 : now;
+    for (const w of S.wells) { const u = 1 - w.t / w.L, o = clamp(Math.min(w.t * 6, (w.L - w.t) * 8), 0, 1), t = calm ? 0 : now, R = stormy(w.arm) ? gravR(w) : w.r;
       if (w.kind === 'wave') { const k = 1 - u; this.cell(1, w.x, w.y, w.r * 2.15, t, .9 * k); this.cell(5, w.x, w.y, w.r * 2, -t * .8, .5 * k); }
-      else if (w.kind === 'grav') this.cell(3, w.x, w.y, w.r * 2.5 * (1 - .35 * u), t * -3 + w.a, .85 * o);
-      else { this.cell(5, w.x, w.y, w.r * 2.6 * (1 - .3 * u), t * .8 + w.a, .8 * o); this.cell(u > .55 ? 6 : 5, w.x, w.y, w.r * 2.3 * (1 - .45 * u), -t * 1.3 + w.a, .9 * o); if (u > .7) this.cell(4, w.x, w.y, w.r * (u - .7) * 2.4, t, .9 * o); } }
+      else if (w.kind === 'grav') this.cell(3, w.x, w.y, R * 2.5 * (1 - .35 * u), t * -3 + w.a, .85 * o);
+      else { this.cell(5, w.x, w.y, R * 2.6 * (1 - .3 * u), t * .8 + w.a, .8 * o); this.cell(u > .55 ? 6 : 5, w.x, w.y, R * 2.3 * (1 - .45 * u), -t * 1.3 + w.a, .9 * o); if (u > .7) this.cell(4, w.x, w.y, R * (u - .7) * 2.4, t, .9 * o); } }
     for (const q of FX.arts) { const u = 1 - q.l / q.L; this.cell(q.i, q.x, q.y, q.w0 + (q.w1 - q.w0) * (1 - (1 - u) ** 2), q.rot + (calm ? 0 : q.vr * u), q.o * (1 - u) ** .8); }
   },
   /* 합체 순간: 두 아이콘이 돌다가 부딪히고 이름이 뜬다. 적 탄을 가리지 않게 비행기 위쪽에만 그린다 */
@@ -3026,8 +3029,8 @@ rocket(i, x, y, a, l, c, now) { ctx.globalCompositeOperation = 'source-over'; ct
 const u = 1 - q.l / q.L, W = 46 + 92 * u; this.glow(q.x, q.y, 50 * u + 20, '#ff2f4f', .5); ctx.globalAlpha = Math.min(1, u * 3); ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(S.t * 4); ctx.drawImage(Art.rift, -W / 2, -W / 2, W, W); ctx.rotate(-S.t * 9); ctx.drawImage(Art.rift, -W * .34, -W * .34, W * .68, W * .68); ctx.restore(); ctx.globalAlpha = 1;
     }
     if (p.fused.includes('halo') && !menu && S.mode !== 'over') {
-      if (!p.fused.includes('horizon')) { this.art(11, p.x, p.y, HALO * 2.2, S.t * 1.1, .5); }   // 2단계는 옅은 고리 하나
-      else { const k = clamp(p.burstT / .5, 0, 1), R = (HALO + 26 + (calm ? 0 : 5 * Math.sin(now * 3))) * (.82 + .18 * k); this.maw(p.x, p.y, R, now, p.burstT); }   // 터지기 직전에 한 번 움츠린다
+      if (!p.fused.includes('horizon')) { this.art(11, p.x, p.y, HALO * 2.2 * GRAV, S.t * 1.1, .5); }   // 2단계는 옅은 고리 하나
+      else { const k = clamp(p.burstT / .5, 0, 1), R = (HALO + 26 + (calm ? 0 : 5 * Math.sin(now * 3))) * (.82 + .18 * k) * GRAV; this.maw(p.x, p.y, R, now, p.burstT); }   // 터지기 직전에 한 번 움츠린다
     }
     for (const q of S.skies) { const u = 1 - clamp(q.t / .32, 0, 1); if (q.t > .32) continue; const X = q.x - (1 - u) * 130, Y = q.y - (1 - u) * 420; this.dart(X, Y, Math.atan2(420, 130), 58, 14.5, '#36c8ff', .95); }
     const lit = .42 * Math.min(1, 9 / (S.enemies.reduce((n, e) => n + (e.flash > 0), 0) || 1));   // 여럿이 한꺼번에 맞으면 더 옅게
@@ -3703,7 +3706,7 @@ void main(){
       else { bloom = .45 * e; if (q.kind === 'beam') heat = .5 * e; }
     } else this.id = null;
     const dt = Math.min(.05, ms / 1000), D = Math.hypot(canvas.width, canvas.height); for (const w of this.waves) { if (S.mode !== 'pause') w.t += dt; const k = w.t / .9; w.px = X(w.x); w.py = Y(w.y); w.r = D * .62 * (1 - (1 - Math.min(1, k)) ** 2); w.o = Math.max(0, 1 - k) ** 1.2; } this.waves = live ? this.waves.filter(w => w.t < .9) : [];
-    { const F = live && !J ? S.rends.slice(-2) : []; this.rendR = new Float32Array(8); this.rendN = new Float32Array(8); this.bend = F.length; F.forEach((w, i) => { const u = clamp(1 - w.t / w.L, 0, .999), k = REND.list.indexOf(w.kind), o = clamp(Math.min(u * 10, (1 - u) * 3), 0, 1) * (calm ? .4 : Math.min(1.25, .85 + .1 * w.arm.lv * (w.arm.g - 2))); this.rendR.set([X(w.x), Y(w.y), (w.kind === 'ring' ? w.r : w.len) * z, w.w * z], i * 4); this.rendN.set([Math.cos(w.a), Math.sin(w.a), o, k + u], i * 4); }); }
+    { const F = live && !J ? S.rends.slice(-2) : []; this.rendR = new Float32Array(8); this.rendN = new Float32Array(8); this.bend = F.length; F.forEach((w, i) => { const u = clamp(1 - w.t / w.L, 0, .999), k = REND.list.indexOf(w.kind), o = clamp(Math.min(u * 10, (1 - u) * 3), 0, 1) * (calm ? .4 : Math.min(1.25, .85 + .1 * w.arm.lv * (w.arm.g - 2))); this.rendR.set([X(w.x), Y(w.y), (w.kind === 'ring' ? gravR(w) : w.len) * z, w.w * z], i * 4); this.rendN.set([Math.cos(w.a), Math.sin(w.a), o, k + u], i * 4); }); }
     const on = this.bend || lens.length || this.waves.length || bloom > 0 || this.pull[2] > 0 || this.rift[3] > 0; if (!on) { if (!this.c.hidden) this.c.hidden = true; this.seen = 0; return; }
     /* 이 겹을 켠 동안 느리면 끈다(처음 몇 장은 세지 않는다). 원래 느린 폰도 여기서 꺼진다 */
     if (++this.seen > 12 && ms < 250 && S.mode === 'play') { this.heavy += ((ms > 27 ? 1 : 0) - this.heavy) * .05; if (this.heavy > .6) return this.off('느림'); }
